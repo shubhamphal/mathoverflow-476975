@@ -1826,7 +1826,7 @@ private theorem s2_sg {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   refine cons_induction (by simp) (fun a s has ih => ?_) s
   have hfn : (∑ j ∈ s, X j) = fun ω => ∑ i ∈ s, X i ω := funext fun _ => sum_apply _ _ _
   have h := gaussianReal_add_gaussianReal_of_indepFun
-    (hfn ▸ (hi.indepFun_finsetSum_of_notMem hm has).symm) ⟨(hm a).aemeasurable, hl a⟩ ⟨(hfn ▸ Finset.measurable_sum s fun i _ => hm i).aemeasurable, ih⟩
+    (hfn ▸ (hi.indepFun_finsetSum_of_notMem hm has).symm) ⟨(hm a).aemeasurable, hl a⟩ ⟨(Finset.measurable_sum s fun i _ => hm i).aemeasurable, ih⟩
   rw [zero_add, ← Real.toNNReal_add (hv a) (sum_nonneg fun i _ => hv i)] at h
   simpa only [sum_cons, Pi.add_def] using h
 
@@ -2340,7 +2340,7 @@ private theorem s3_am [IsFiniteMeasure u]:∀{f g:A->ℝ},f ⟂ᵢ[u] g->s3_f f-
 private theorem s3_ar [IsProbabilityMeasure u] {f : A → ℝ} {C}:0≤C->s3_f f->∫⁻x,s3_b (f x^4)∂u≤s3_b
  C->eLpNorm f 4 u≤s3_b (C^(1/4:ℝ))∧MemLp f 2 u∧s3_d u f≤√C:=fun c m l=>by
  have e:eLpNorm f 4 u≤s3_b (C^(1/4:ℝ)):=by
-  rw[eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) ofNat_ne_top,s3_b,<-ofReal_rpow_of_nonneg
+  rw[eLpNorm_eq_lintegral_rpow_enorm_toReal (s3_J m) (by norm_num) ofNat_ne_top,s3_b,<-ofReal_rpow_of_nonneg
    c (by norm_num)]
   simpa[s3_b]using ENNReal.rpow_le_rpow (l.trans_eq' (lintegral_congr fun x=>by
    simp[<-enorm_pow,enorm_eq_ofReal (by positivity:0≤ f x^4),s3_b])) (by norm_num)
@@ -2563,7 +2563,7 @@ private theorem s3_af (d : s3_k W V P) (b) {s t B}:s∈s3_c->t∈s3_c->0<s+t->1�
        z.2-w.2-a.2),s3_u (one_le_pow₀ G (n:=2)) e,sq_nonneg B]:_≤Q z w))
     rw[show s3_r _ _ _^4=log r^4 from Even.neg_pow ⟨2,rfl⟩ _];refine(K (by positivity) (log_nonneg
      h) ?_).trans le_add_self
-    have e:1≤u (Q z w):=(by simp[u,(by linarith:1≤Q z w)]);dsimp[c,cond];linarith[g,M (
+    have e:1≤u (Q z w):=(by simp[u,(by linarith:1≤Q z w)]);dsimp[c,_root_.cond];linarith[g,M (
      by linarith:0<Q z w),s3_u e N]
  obtain⟨Y,U⟩:=s3_aJ d j i;have S:=Y.const_mul 2;have H:s3_f fun w=>f (Z w):=o.comp p
  have R:_≤s3_b (2^17*c^4*v):=(lintegral_mono_ae ((s3_aa d j i m a.1).mono fun _ k=>X k.1)).trans (by
@@ -2691,12 +2691,12 @@ private theorem s3_aq:s3_k W V P->∀{K:ℝ×ℝ->ℝ×ℝ->ℝ},s3_f (s3_n K)->
   have:=s3_u (sum_le_sum (s:=range (2^n)) fun k _=>s3_aw n k) (inv_pos.2 (@s3_z n)).le;simp at this;
    linarith[s3_u this l]
  have ae:=(e.and (quasiMeasurePreserving_fst.ae s3_y.2.2.2)).mono fun r⟨n,a,b⟩=>(d n).tendsto.comp (
-  g a b r.2);have T:UniformIntegrable D 2 u:=⟨fun e N=>⟨(e/B)^4,by positivity,fun n s d ms=>
-  (eLpNorm_indicator_eq_eLpNorm_restrict (f:=D n) d▸(eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q:=4)
+  g a b r.2);have T:UniformIntegrable D 2 u:=⟨unifIntegrable_iff'.mpr fun ε hε=>let e:=(min ε 1).toReal;have hf:min ε 1≠⊤:=lt_top_iff_ne_top.mp (lt_of_le_of_lt (min_le_right ε 1) ENNReal.one_lt_top);have N:0<e:=ENNReal.toReal_pos (lt_min hε ENNReal.one_pos).ne' hf;⟨s3_b ((e/B)^4),ENNReal.ofReal_pos.mpr (by positivity),fun n s _ ms=>
+  (((eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q:=4)
    (by norm_num) (S n).restrict).trans (mul_le_mul' ((eLpNorm_mono_measure _ restrict_le_self).trans
-    (p n)) (ENNReal.rpow_le_rpow (by simpa) (by norm_num)))).trans_eq (by
+    (p n)) (ENNReal.rpow_le_rpow (by simpa using ms) (by norm_num)))).trans_eq (by
    rw[s3_b,ofReal_pow (by positivity),<-ENNReal.rpow_natCast,<-ENNReal.rpow_mul];norm_num
-   rw[<-ofReal_mul m.le,mul_div_cancel₀ e m.ne'])⟩,B.toNNReal,
+   rw[<-ofReal_mul m.le,mul_div_cancel₀ e m.ne'])).trans ((ENNReal.ofReal_toReal hf).le.trans (min_le_left ε 1))⟩,B.toNNReal,
   fun n=>(eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)).trans (p n)⟩;have M:=
   T.memLp_of_ae_tendsto ae;have J:=T.memLp;have E:=@s3_al _ v;have t:=(
   Lp.tendsto_Lp_iff_tendsto_eLpNorm'' D J _ M).2 (tendsto_Lp_finite_of_tendsto_ae one_le_two
@@ -2828,7 +2828,7 @@ private theorem s3_regLogPlusInv_tendsto {Ω : Type*} [MeasurableSpace Ω]
   (C:=2^17+D e 0 0^4) (by norm_num) fun a b p=>(lintegral_mono_ae ((s3_aa hW a b p 0).mono fun _ k=>
    s3_B (by simpa[s3_r,<-pow_mul]using pow_le_pow_left₀ (sq_nonneg _) (q (k.2 rfl)) 2))).trans ((
    s3_af hW false a b p le_rfl 0 0 (by simp[euclidDist])).1.trans (s3_B (
-    by rw[one_pow,mul_one];gcongr;rw[le_add_iff_nonneg_right];positivity)));have c':=hIε e c;
+    by dsimp[_root_.cond];rw[one_pow,mul_one];gcongr;rw[le_add_iff_nonneg_right];positivity)));have c':=hIε e c;
  have g n:=(j.1 n).2.1;have i n:=(s n).2.1;simp_rw[IsDoubleKernelIntegral,show dyadicDoubleSum (
   regLogPlusInv e) W W'=fun n=>s3_s (D e) W W' n+s3_s s3_l W W' n from
   by ext;simp[s3_s,dyadicDoubleSum,D,sub_mul,sum_sub_distrib]]at c';exact(j.2.2.2 _ ((s3_O g (
@@ -2853,7 +2853,7 @@ private theorem s3_7 (m : s3_k W V P) :
  simp_rw[IsMutualAmpereanIto,s3_l,o];have l n:=(e n).2.1;have k n:=(j n).2.1;have h n:=((l n).add (k
   n)).const_smul c;exact⟨fun n=>⟨((e n).1.add ((e n).1.comp (by fun_prop))).const_mul c,h n,((e
   n).2.2.and (j n).2.2).mono fun _⟨a,b⟩=>by
-   dsimp[s3_r,s3_l,cond]at a b⊢;rw[a,<-b];congr 3;ext ⟨i,_⟩;fin_cases i<;>rfl⟩,
+   dsimp[s3_r,s3_l,_root_.cond]at a b⊢;rw[a,<-b];congr 3;ext ⟨i,_⟩;fin_cases i<;>rfl⟩,
   I1,I2,g,f,(s3_O h ((g.1.add f.1).const_smul c)).2 (by
    simpa[<-toLp_add,<-toLp_const_smul]using(((s3_O l g.1).1 g).add ((s3_O k f.1).1 f)).const_smul
     c)⟩
