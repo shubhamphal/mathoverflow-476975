@@ -2694,9 +2694,9 @@ private theorem s3_aq:s3_k W V P->∀{K:ℝ×ℝ->ℝ×ℝ->ℝ},s3_f (s3_n K)->
   g a b r.2);have T:UniformIntegrable D 2 u:=⟨unifIntegrable_iff'.mpr fun ε hε=>let e:=(min ε 1).toReal;have hf:min ε 1≠⊤:=lt_top_iff_ne_top.mp (lt_of_le_of_lt (min_le_right ε 1) ENNReal.one_lt_top);have N:0<e:=ENNReal.toReal_pos (lt_min hε zero_lt_one).ne' hf;⟨s3_b ((e/B)^4),ENNReal.ofReal_pos.mpr (by positivity),fun n s _ ms=>
   (((eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q:=4)
    (by norm_num) (S n).restrict).trans (mul_le_mul' ((eLpNorm_mono_measure _ restrict_le_self).trans
-    (p n)) (ENNReal.rpow_le_rpow ((Measure.restrict_apply_univ s).trans_le ms) (by simp; norm_num)))).trans_eq (by
+    (p n)) (ENNReal.rpow_le_rpow ((Measure.restrict_apply_univ s).trans_le ms) (by norm_num)))).trans_eq (by
    rw[s3_b,ofReal_pow (by positivity),<-ENNReal.rpow_natCast,<-ENNReal.rpow_mul];norm_num
-   rw[<-ofReal_mul m.le,mul_div_cancel₀ e m.ne'])).trans ((ENNReal.ofReal_toReal hf).le.trans (min_le_left ε 1))⟩,B.toNNReal,
+   rw[<-ofReal_mul m.le,mul_div_cancel₀ e m.ne'];exact ENNReal.ofReal_toReal hf)).trans (min_le_left ε 1)⟩,B.toNNReal,
   fun n=>(eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)).trans (p n)⟩;have M:=
   T.memLp_of_ae_tendsto ae;have J:=T.memLp;have E:=@s3_al _ v;have t:=(
   Lp.tendsto_Lp_iff_tendsto_eLpNorm'' D J _ M).2 (tendsto_Lp_finite_of_tendsto_ae one_le_two
