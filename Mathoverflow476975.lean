@@ -2340,7 +2340,7 @@ private theorem s3_am [IsFiniteMeasure u]:∀{f g:A->ℝ},f ⟂ᵢ[u] g->s3_f f-
 private theorem s3_ar [IsProbabilityMeasure u] {f : A → ℝ} {C}:0≤C->s3_f f->∫⁻x,s3_b (f x^4)∂u≤s3_b
  C->eLpNorm f 4 u≤s3_b (C^(1/4:ℝ))∧MemLp f 2 u∧s3_d u f≤√C:=fun c m l=>by
  have e:eLpNorm f 4 u≤s3_b (C^(1/4:ℝ)):=by
-  rw[eLpNorm_eq_lintegral_rpow_enorm_toReal (s3_J m) (by norm_num) ofNat_ne_top,s3_b,<-ofReal_rpow_of_nonneg
+  rw[eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) ofNat_ne_top (s3_J m),s3_b,<-ofReal_rpow_of_nonneg
    c (by norm_num)]
   simpa[s3_b]using ENNReal.rpow_le_rpow (l.trans_eq' (lintegral_congr fun x=>by
    simp[<-enorm_pow,enorm_eq_ofReal (by positivity:0≤ f x^4),s3_b])) (by norm_num)
