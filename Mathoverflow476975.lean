@@ -630,7 +630,7 @@ private theorem s1_mp {f : ℝ → ℝ} (c : Continuous f) :
  | m + 1 =>
   have q := measurable_fst.sub ((measurable_pi_apply (0 : Fin (m + 1))).comp measurable_snd)
   (c.measurable.comp q).mul ((s1_mp c m).comp (q.prodMk
-   (measurable_pi_lambda _ fun i : Fin m => (measurable_pi_apply i.succ).comp measurable_snd)))
+   (Measurable.of_eval fun i : Fin m => (measurable_pi_apply i.succ).comp measurable_snd)))
 open Set MeasureTheory in
 private theorem s1_im {X : Type*} [MeasurableSpace X] : ∀ (m : ℕ) {H : X × (Fin m → ℝ) → ENNReal},
  Measurable H → Measurable fun p : X × ℝ => s1_it m (fun s => H (p.1, s)) p.2
@@ -861,7 +861,7 @@ private theorem s1_gb {Ω : Type*} [MeasurableSpace Ω] {B : ℝ → Ω → ℝ}
    exact (Finset.prod_congr rfl fun i _ => by rw [s1_ce ⟨(hs i).1.le, (hs i).2.le⟩]).trans q)),
   ← lintegral_map (f := fun x => ENNReal.ofReal (s1_gp f m y0 x))
    (((s1_mp fc m).comp (measurable_const.prodMk measurable_id)).ennreal_ofReal)
-   (measurable_pi_lambda X mX),
+   (Measurable.of_eval mX),
   ((iIndepFun_iff_map_fun_eq_pi_map fun i => (mX i).aemeasurable).mp (hB.2.2.2.2.2 m t
    (Fin.cases ⟨le_rfl, zero_le_one⟩ fun i => ⟨(hs i).1.le, (hs i).2.le⟩)
    (Fin.monotone_iff_le_succ.mpr fun i => sub_nonneg.mp (s1_de 0 s i ▸ (dp i).le)))).trans
@@ -1826,7 +1826,7 @@ private theorem s2_sg {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   refine cons_induction (by simp) (fun a s has ih => ?_) s
   have hfn : (∑ j ∈ s, X j) = fun ω => ∑ i ∈ s, X i ω := funext fun _ => sum_apply _ _ _
   have h := gaussianReal_add_gaussianReal_of_indepFun
-    (hfn ▸ (hi.indepFun_finsetSum_of_notMem hm has).symm) (hl a) ih
+    (hfn ▸ (hi.indepFun_finsetSum_of_notMem hm has).symm) ⟨(hm a).aemeasurable, hl a⟩ ⟨(hfn ▸ Finset.measurable_sum s fun i _ => hm i).aemeasurable, ih⟩
   rw [zero_add, ← Real.toNNReal_add (hv a) (sum_nonneg fun i _ => hv i)] at h
   simpa only [sum_cons, Pi.add_def] using h
 
@@ -1909,7 +1909,7 @@ private theorem s2_bl {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ 1) 
     s2_Q.map (fun ξ => s2_b t ξ - s2_b s ξ) = gaussianReal 0 (Real.toNNReal (t - s)) := by
   have := s2_q1
   have hm : Measurable (fun ξ => s2_b t ξ - s2_b s ξ) := (s2_mb t).sub (s2_mb s)
-  have := Measure.isProbabilityMeasure_map (μ := s2_Q) hm.aemeasurable
+  have := (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr (inferInstance : IsProbabilityMeasure s2_Q)
   refine Measure.ext_of_charFun (funext fun u => ?_)
   rw [charFun_apply_real, integral_map hm.aemeasurable (by fun_prop)]
   simpa using s2_cf 1 ![s, t]
@@ -1923,12 +1923,12 @@ private theorem s2_bi (k : ℕ) (t : Fin (k + 1) → ℝ)
   have := s2_q1
   let X (i : Fin k) ξ := s2_b (t i.succ) ξ - s2_b (t i.castSucc) ξ
   have hm i : Measurable (X i) := (s2_mb _).sub (s2_mb _)
-  have := Measure.isProbabilityMeasure_map (μ := s2_Q) (measurable_pi_lambda _ hm).aemeasurable
-  have _ i := Measure.isProbabilityMeasure_map (μ := s2_Q) (hm i).aemeasurable
+  have := (Measure.isProbabilityMeasure_map_iff (Measurable.of_eval hm).aemeasurable).mpr (inferInstance : IsProbabilityMeasure s2_Q)
+  have _ i := (Measure.isProbabilityMeasure_map_iff (hm i).aemeasurable).mpr (inferInstance : IsProbabilityMeasure s2_Q)
   rw [iIndepFun_iff_map_fun_eq_pi_map fun i => (hm i).aemeasurable, ← charFun_eq_pi_iff]
   intro u
   rw [charFun_apply, integral_map (by fun_prop) (by fun_prop),
-    integral_map (measurable_pi_lambda _ hm).aemeasurable (by fun_prop)]
+    integral_map (Measurable.of_eval hm).aemeasurable (by fun_prop)]
   simp_rw [PiLp.inner_apply, show ∀ i, s2_Q.map (X i) =
     gaussianReal 0 (Real.toNNReal (t i.succ - t i.castSucc)) from fun i =>
     s2_bl (ht i.castSucc).1 (hmo (Fin.castSucc_le_succ i)) (ht i.succ).2]
@@ -1959,7 +1959,7 @@ private theorem s2_cm (c : Fin 4) :
     rw [← Measure.map_map hf (measurable_pi_apply c), hev]; exact s2_bl hs hst ht
   · let X (i : Fin k) ξ := s2_b (t i.succ) ξ - s2_b (t i.castSucc) ξ
     have hm i : Measurable (X i) := (s2_mb _).sub (s2_mb _)
-    have hX : Measurable (fun ξ i => X i ξ) := measurable_pi_lambda _ hm
+    have hX : Measurable (fun ξ i => X i ξ) := Measurable.of_eval hm
     have hmc i : AEMeasurable (fun ω : CanonOmega => X i (ω c)) s2_canonP :=
       ((hm i).comp (measurable_pi_apply c)).aemeasurable
     rw [iIndepFun_iff_map_fun_eq_pi_map hmc,
@@ -1976,7 +1976,7 @@ private theorem s2_canon_isIndepPlanarBMs :
   exact ⟨s2_cm 0, s2_cm 1, s2_cm 2, s2_cm 3,
     (ProbabilityTheory.iIndepFun_pi (μ := fun _ : Fin 4 => s2_Q)
       (X := fun _ (ξ : ℕ → ℝ) t => s2_b t ξ)
-      fun _ => (measurable_pi_lambda _ s2_mb).aemeasurable).congr
+      fun _ => (Measurable.of_eval s2_mb).aemeasurable).congr
       fun c => .of_forall fun _ => funext fun _ => by fin_cases c <;> rfl⟩
 
 private theorem s2_canon_zero (ω : CanonOmega) :
@@ -2094,8 +2094,8 @@ private theorem s2_lp {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hi : IndepFun (X a) (fun ω => ∏ i ∈ s, X i ω) P :=
     hfn ▸ (hX.indepFun_finsetProd_of_notMem hm has).symm
   have hms : Measurable (fun ω => ∏ i ∈ s, X i ω) := measurable_prod s fun i _ => hm i
-  have := Measure.isProbabilityMeasure_map (μ := P) (hm a).aemeasurable
-  have := Measure.isProbabilityMeasure_map (μ := P) hms.aemeasurable
+  have := (Measure.isProbabilityMeasure_map_iff (hm a).aemeasurable).mpr (inferInstance : IsProbabilityMeasure P)
+  have := (Measure.isProbabilityMeasure_map_iff hms.aemeasurable).mpr (inferInstance : IsProbabilityMeasure P)
   simp_rw [prod_cons]
   rw [← ih, ← lintegral_map (f := fun p : ENNReal × ENNReal => p.1 * p.2)
       (measurable_fst.mul measurable_snd) ((hm a).prodMk hms),
@@ -2139,7 +2139,7 @@ private theorem s2_canon_cm_shift (m : ℕ) (g g' : ℝ → ℝ × ℝ)
   let G (ω : CanonOmega) := ∑ k, G1 k (ω k)
   let E := ∑ k, ∑ i ∈ range (2 ^ m), c k i ^ 2
   have hE0 : 0 ≤ E := sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
-  have hmT : Measurable T := measurable_pi_lambda _ fun k => measurable_pi_lambda _ fun i => by
+  have hmT : Measurable T := Measurable.of_eval fun k => Measurable.of_eval fun i => by
     by_cases h : i < 2 ^ m <;> simp only [T, h, ↓reduceIte] <;> fun_prop
   have hm1 k : Measurable (G1 k) := measurable_sum _ fun _ _ => by fun_prop
   have hmG : Measurable G := measurable_sum _ fun k _ => (hm1 k).comp (measurable_pi_apply k)
@@ -2166,7 +2166,7 @@ private theorem s2_canon_cm_shift (m : ℕ) (g g' : ℝ → ℝ × ℝ)
     let S (z : Fin 4 × ℕ → ℝ) p := z p + a p
     let W (z : Fin 4 × ℕ → ℝ) := ∏ p ∈ I, w p (z p)
     have hmw p : Measurable (w p) := by dsimp [w]; fun_prop
-    have hmS : Measurable S := measurable_pi_lambda _ fun p => (measurable_pi_apply p).add_const _
+    have hmS : Measurable S := Measurable.of_eval fun p => (measurable_pi_apply p).add_const _
     have hmW : Measurable W := measurable_prod _ fun p _ => (hmw p).comp (measurable_pi_apply p)
     have h1 p (g : ℝ → ENNReal) (hg : Measurable g) :
         ∫⁻ x, g x ∂μ = ∫⁻ x, g (x + a p) * w p x ∂μ := by
@@ -2319,7 +2319,7 @@ private theorem s3_J:∀{f:A->ℝ},Measurable f->AEStronglyMeasurable f u:=
 private theorem s3_j:∀{f g:A->ℝ},f=ᵐ[u]g->u[f]=u[g]:=integral_congr_ae
 private theorem s3_F r (f : A → ℝ):∫x,r*f x∂u=r*u[f]:=integral_const_mul ..
 private theorem s3_m:∀{f:A->ℝ},MemLp f 2 u->Integrable (f ·^2) u:=integrable_sq
-private theorem s3_0 [MeasurableSpace B]:∀{v:Measure B}{p:A->Prop}{q:B->Prop},(∀ᵐx∂u,p x)->(∀ᵐy∂v,q
+private theorem s3_0 [SFinite u] [MeasurableSpace B]:∀{v:Measure B}[SFinite v]{p:A->Prop}{q:B->Prop},(∀ᵐx∂u,p x)->(∀ᵐy∂v,q
  y)->∀ᵐz∂u.prod v,p z.1∧q z.2:=fun a b=>(quasiMeasurePreserving_fst.ae a).and (
   quasiMeasurePreserving_snd.ae b)
 private theorem s3_ag {f}:Integrable f u->(∀x,0≤ f x)->s3_b u[f]=∫⁻x,s3_b (f x)∂u:=fun i
@@ -2344,8 +2344,8 @@ private theorem s3_ar [IsProbabilityMeasure u] {f : A → ℝ} {C}:0≤C->s3_f f
    c (by norm_num)]
   simpa[s3_b]using ENNReal.rpow_le_rpow (l.trans_eq' (lintegral_congr fun x=>by
    simp[<-enorm_pow,enorm_eq_ofReal (by positivity:0≤ f x^4),s3_b])) (by norm_num)
- have b:=(eLpNorm_le_eLpNorm_of_exponent_le (p:=2) (by norm_num) (s3_J m)).trans e
- have h:MemLp f 2 u:=⟨s3_J m,b.trans_lt ofReal_lt_top⟩;exact⟨e,h,(s3_L h).1▸(pow_le_pow_left₀ (
+ have b:=(eLpNorm_le_eLpNorm_of_exponent_le (p:=2) (by norm_num)).trans e
+ have h:MemLp f 2 u:=b.trans_lt ofReal_lt_top;exact⟨e,h,(s3_L h).1▸(pow_le_pow_left₀ (
   norm_nonneg _) (Lp.norm_toLp f h▸toReal_le_of_le_ofReal (by positivity) b) 2).trans_eq (
   by rw[<-Real.rpow_natCast,<-rpow_mul c,sqrt_eq_rpow];norm_num)⟩
 private theorem s3_aE {f g}:MemLp f 2 u->MemLp g 2 u->s3_d u (f+g)=s3_d u f+s3_d u g+2*∫x,f x*g
@@ -2486,9 +2486,9 @@ private theorem s3_ax {X : O → ℝ} {v}:0≤v->s3_f X->P.map X=s3_i v->MemLp X
 private theorem s3_9 (h : s3_k W V P) (j : Fin 2) {s t}:s∈s3_c->t∈s3_c->P.map (fun w=>s3_p W V (
  j.castAdd 2) s w-s3_p W V (j.natAdd 2) t w)=s3_i (s+t):=fun a b=>by
  have:=h.1.1;have c:=s3_G h;have o p q(e:p≠q):=gaussianReal_add_gaussianReal_of_indepFun
-  (((h.2.2.2.2.indepFun e).comp (measurable_pi_apply s) (measurable_pi_apply t)).neg_right) (s3_ak (
-  c p) a) ((Measure.map_map measurable_neg ((c q).2.1 t)).symm.trans (by
-   simpa[s3_ak (c q) b,s3_i]using gaussianReal_map_neg (μ:=0)));fin_cases j<;>[
+  (((h.2.2.2.2.indepFun e).comp (measurable_pi_apply s) (measurable_pi_apply t)).neg_right) ⟨((c p).2.1 s).aemeasurable, s3_ak (
+  c p) a⟩ ⟨(measurable_neg.comp ((c q).2.1 t)).aemeasurable, (Measure.map_map measurable_neg ((c q).2.1 t)).symm.trans (by
+   simpa[s3_ak (c q) b,s3_i]using gaussianReal_map_neg (μ:=0))⟩;fin_cases j<;>[
   have:=o 0 2 (by simp);have:=o 1 3 (by simp)]<;>simpa[s3_i,s3_p,Pi.add_def,Pi.neg_def,comp_def,
   sub_eq_add_neg,toNNReal_add a.1 b.1]using this
 private theorem s3_aJ (h : s3_k W V P) {s t}:s∈s3_c->t∈s3_c->
@@ -2507,7 +2507,7 @@ private def s3_A:=fun W V (j:Fin 2)(w:O)=>
  (fun r=>s3_p W V (j.castAdd 2) r w,fun r=>s3_p W V (j.natAdd 2) r w)
 private theorem s3_aA (h : s3_k W V P):∀{f g:(ℝ->ℝ)×(ℝ->ℝ)->ℝ},s3_f f->s3_f g->∫w,f (s3_A W V 0 w)*g
  (s3_A W V 1 w)∂P=P[f∘s3_A W V 0]*P[g∘s3_A W V 1]:=fun a b=>have:=h.1.1;
-  let k i:=measurable_pi_lambda _ (s3_G h i).2.1;(s3_am ((h.2.2.2.2.indepFun_prodMk_prodMk k 0 2 1 3
+  let k i:=Measurable.of_eval (s3_G h i).2.1;(s3_am ((h.2.2.2.2.indepFun_prodMk_prodMk k 0 2 1 3
    (by simp) (by simp) (by simp) (by simp)).comp a b) (a.comp ((k 0).prodMk (k 2))) (b.comp ((k
    1).prodMk (k 3)))).1
 private theorem s3_ay (h : s3_k W V P) {s t a} (c : s ∈ s3_c) (b : t ∈ s3_c) (e : 0 < a) (d) :
@@ -2563,7 +2563,7 @@ private theorem s3_af (d : s3_k W V P) (b) {s t B}:s∈s3_c->t∈s3_c->0<s+t->1�
        z.2-w.2-a.2),s3_u (one_le_pow₀ G (n:=2)) e,sq_nonneg B]:_≤Q z w))
     rw[show s3_r _ _ _^4=log r^4 from Even.neg_pow ⟨2,rfl⟩ _];refine(K (by positivity) (log_nonneg
      h) ?_).trans le_add_self
-    have e:1≤u (Q z w):=(by simp[u,(by linarith:1≤Q z w)]);dsimp[c];linarith[g,M (
+    have e:1≤u (Q z w):=(by simp[u,(by linarith:1≤Q z w)]);dsimp[c,cond];linarith[g,M (
      by linarith:0<Q z w),s3_u e N]
  obtain⟨Y,U⟩:=s3_aJ d j i;have S:=Y.const_mul 2;have H:s3_f fun w=>f (Z w):=o.comp p
  have R:_≤s3_b (2^17*c^4*v):=(lintegral_mono_ae ((s3_aa d j i m a.1).mono fun _ k=>X k.1)).trans (by
@@ -2588,7 +2588,7 @@ private theorem s3_av (b : s3_k W V P) n :
   fun c=>(a c).2.2.2.2.2 _ (s3_a n ·.1) (fun _=>s3_N (by omega)) fun _ _ h=>l h
  have g p:P.map (D · p)=s3_i (2^n)⁻¹:=((a p.1).2.2.2.2.1 _ _ (s3_N p.2.2.le).1 (l p.2.1.le_succ) (
   s3_N p.2.2).2).trans (by simp[s3_a,s3_i,add_div])
- exact⟨measurable_pi_lambda _ m,i,g,(i.map_fun_eq_pi_map fun p=>(m p).aemeasurable).trans (by
+ exact⟨Measurable.of_eval m,i,g,(i.map_fun_eq_pi_map fun p=>(m p).aemeasurable).trans (by
   simp[g])⟩
 private theorem s3_as (a : s3_k W V P) n:∀ᵐw∂P,∀{j},j≤2^n->let d:=s3_D W V n w;s3_t false j d=W (
  s3_a n j) w∧s3_t true j d=V (s3_a n j) w:=(ae_all_iff.2 fun c=>(s3_G a c).2.2.2.1).mono fun w z j
@@ -2616,7 +2616,7 @@ private theorem s3_ao (G : s3_k W V P) {n}:∀(c:Fin 4) (g:Fin (2^n)->(Fin 4×Fi
   induction_on_max univ (by simp[s3_d]) fun j s lt⟨v,M,E⟩=>?_
  let p:=(c,j);have o:=s3_ax (by positivity) (a p) (Q p);let u:=univ.erase p
  have K:(fun w=>update (D w) p 0) ⟂ᵢ[P] (D · p):=((N.indepFun_finset u {p} (by simp[u]) a).comp (
-  measurable_pi_lambda (fun x q=>if r:q∈u then x ⟨q,r⟩else 0) fun _=>by split_ifs<;>fun_prop) (
+  Measurable.of_eval (f:=fun x q=>if r:q∈u then x ⟨q,r⟩else 0) fun _=>by split_ifs<;>fun_prop) (
   measurable_pi_apply ⟨p,by simp⟩)).congr (s3_g fun _=>funext fun q=>by
    by_cases r:q=p<;>simp[u,D,r]) .rfl
  have F {f:(Fin 4×Fin (2^n)->ℝ)->ℝ} (m:s3_f f) (h:∀d,f (update d p 0)=f d):_∧∫w,f (D w)*D w p∂P=0:=
@@ -2691,16 +2691,16 @@ private theorem s3_aq:s3_k W V P->∀{K:ℝ×ℝ->ℝ×ℝ->ℝ},s3_f (s3_n K)->
   have:=s3_u (sum_le_sum (s:=range (2^n)) fun k _=>s3_aw n k) (inv_pos.2 (@s3_z n)).le;simp at this;
    linarith[s3_u this l]
  have ae:=(e.and (quasiMeasurePreserving_fst.ae s3_y.2.2.2)).mono fun r⟨n,a,b⟩=>(d n).tendsto.comp (
-  g a b r.2);have T:UniformIntegrable D 2 u:=⟨S,fun e N=>⟨(e/B)^4,by positivity,fun n s d ms=>
+  g a b r.2);have T:UniformIntegrable D 2 u:=⟨fun e N=>⟨(e/B)^4,by positivity,fun n s d ms=>
   (eLpNorm_indicator_eq_eLpNorm_restrict (f:=D n) d▸(eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q:=4)
    (by norm_num) (S n).restrict).trans (mul_le_mul' ((eLpNorm_mono_measure _ restrict_le_self).trans
     (p n)) (ENNReal.rpow_le_rpow (by simpa) (by norm_num)))).trans_eq (by
    rw[s3_b,ofReal_pow (by positivity),<-ENNReal.rpow_natCast,<-ENNReal.rpow_mul];norm_num
    rw[<-ofReal_mul m.le,mul_div_cancel₀ e m.ne'])⟩,B.toNNReal,
-  fun n=>(eLpNorm_le_eLpNorm_of_exponent_le (by norm_num) (S n)).trans (p n)⟩;have M:=
+  fun n=>(eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)).trans (p n)⟩;have M:=
   T.memLp_of_ae_tendsto ae;have J:=T.memLp;have E:=@s3_al _ v;have t:=(
   Lp.tendsto_Lp_iff_tendsto_eLpNorm'' D J _ M).2 (tendsto_Lp_finite_of_tendsto_ae one_le_two
-  ofNat_ne_top S M T.2.1 ae);have S(a m:ℕ)(c:ℝ):=by
+  ofNat_ne_top S M T.1 ae);have S(a m:ℕ)(c:ℝ):=by
   let b:=a+m;let d:=2^m;let X w:=s3_s K W V b w-c*s3_s K W V a w
   have Q(j:Fin (2^b)):=(Nat.div_mul_le_self j.1 d).trans j.2.le
   have F(i:ℕ):(i:ℝ)/2^a=s3_a b (i*d):=(by simp[b,d,s3_a,pow_add,mul_div_mul_right])
@@ -2828,7 +2828,7 @@ private theorem s3_regLogPlusInv_tendsto {Ω : Type*} [MeasurableSpace Ω]
   (C:=2^17+D e 0 0^4) (by norm_num) fun a b p=>(lintegral_mono_ae ((s3_aa hW a b p 0).mono fun _ k=>
    s3_B (by simpa[s3_r,<-pow_mul]using pow_le_pow_left₀ (sq_nonneg _) (q (k.2 rfl)) 2))).trans ((
    s3_af hW false a b p le_rfl 0 0 (by simp[euclidDist])).1.trans (s3_B (
-    by dsimp;rw[one_pow,mul_one];gcongr;rw[le_add_iff_nonneg_right];positivity)));have c':=hIε e c;
+    by rw[one_pow,mul_one];gcongr;rw[le_add_iff_nonneg_right];positivity)));have c':=hIε e c;
  have g n:=(j.1 n).2.1;have i n:=(s n).2.1;simp_rw[IsDoubleKernelIntegral,show dyadicDoubleSum (
   regLogPlusInv e) W W'=fun n=>s3_s (D e) W W' n+s3_s s3_l W W' n from
   by ext;simp[s3_s,dyadicDoubleSum,D,sub_mul,sum_sub_distrib]]at c';exact(j.2.2.2 _ ((s3_O g (
@@ -2853,7 +2853,7 @@ private theorem s3_7 (m : s3_k W V P) :
  simp_rw[IsMutualAmpereanIto,s3_l,o];have l n:=(e n).2.1;have k n:=(j n).2.1;have h n:=((l n).add (k
   n)).const_smul c;exact⟨fun n=>⟨((e n).1.add ((e n).1.comp (by fun_prop))).const_mul c,h n,((e
   n).2.2.and (j n).2.2).mono fun _⟨a,b⟩=>by
-   dsimp[s3_r,s3_l]at a b⊢;rw[a,<-b];congr 3;ext ⟨i,_⟩;fin_cases i<;>rfl⟩,
+   dsimp[s3_r,s3_l,cond]at a b⊢;rw[a,<-b];congr 3;ext ⟨i,_⟩;fin_cases i<;>rfl⟩,
   I1,I2,g,f,(s3_O h ((g.1.add f.1).const_smul c)).2 (by
    simpa[<-toLp_add,<-toLp_const_smul]using(((s3_O l g.1).1 g).add ((s3_O k f.1).1 f)).const_smul
     c)⟩
@@ -2908,7 +2908,7 @@ private theorem s3_6 (D : s3_k W V P) {e} (E : 0 < e) :
      z=>by simp[z]) .rfl).map_prod_eq_prod_map_map Z i,
    s3_ak h c,h.2.2.2.2.1 x y c.1 l g.2,integral_prod _ (s3_P n fun _=>s3_ad pa pb _ _),min_eq_left
     l];have z:=s3_ac (sub_nonneg.2 l) pb;dsimp[s3_i]at z;simp[F,s3_F,z,pa.ne',mul_left_comm _ (√_)]
- have L:=s3_G D;let g i w r:=s3_p W V i r w;have k i:=(measurable_pi_lambda _ (L
+ have L:=s3_G D;let g i w r:=s3_p W V i r w;have k i:=(Measurable.of_eval (L
   i).2.1).aemeasurable (μ:=P);refine s3_j ((s3_0 q q).mono fun⟨⟨s,t⟩,u,v⟩ ⟨⟨S,R⟩,Q,N⟩=>?_)
  let x:=min s u;let y:=min t v;let X:=e+(s-x);let U:=f+(u-x);let A:=X+(t-y);let B:=U+(v-y);
  let C:=A*B/(A+B);have pa:0<X:=(by linarith[min_le_left s u]);have pb:0<U:=(
@@ -3254,7 +3254,7 @@ private theorem s4_pa {I : Type*} {E : I → Type*} [∀ i, MeasurableSpace (E i
     Measurable fun f : ∀ j, E j => f i := measurable_pi_apply i
 private theorem s4_pl {A I : Type*} {E : I → Type*} [MeasurableSpace A]
     [∀ i, MeasurableSpace (E i)] {f : A → ∀ i, E i} (h : ∀ i, Measurable fun a => f a i) :
-    Measurable f := measurable_pi_lambda f h
+    Measurable f := Measurable.of_eval h
 private theorem s4_e1 : Measurable s4_e := measurable_ofReal.comp Real.continuous_exp.measurable
 private theorem s4_e2 (a b : ℝ) : s4_e (a + b) = s4_e a * s4_e b := by
   rw [s4_e, s4_e, s4_e, exp_add, ofReal_mul (exp_pos _).le]
@@ -3284,7 +3284,7 @@ private theorem s4_cl {A B : Type*} [MeasurableSpace A] [MeasurableSpace
   rw [← lintegral_map hF (hZ.prodMk hV),
     (indepFun_iff_map_prod_eq_prod_map_map hZ.aemeasurable hV.aemeasurable).mp zv,
     lintegral_prod F hF.aemeasurable]
-  have : IsProbabilityMeasure (P.map Z) := Measure.isProbabilityMeasure_map hZ.aemeasurable
+  have : IsProbabilityMeasure (P.map Z) := (Measure.isProbabilityMeasure_map_iff hZ.aemeasurable).mpr inferInstance
   exact (lintegral_mono fun z => (lintegral_map
     (hF.comp (measurable_const.prodMk measurable_id)) hV).trans_le (hb z)).trans_eq (by simp)
 private theorem s4_ci {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
@@ -3331,7 +3331,7 @@ private theorem s4_gm (v : NNReal) (t : ℝ) : ∫⁻ x, s4_e (t * x) ∂gaussia
   simp_rw [s4_e]; rw [← ofReal_integral_eq_lintegral_ofReal (integrable_exp_mul_gaussianReal t)
     (ae_of_all _ fun _ => (exp_pos _).le)]
   simpa [mgf, s4_e] using congrArg ofReal
-    (mgf_gaussianReal (Measure.map_id (μ := gaussianReal 0 v)) t)
+    (mgf_gaussianReal ⟨aemeasurable_id, Measure.map_id (μ := gaussianReal 0 v)⟩ t)
 private theorem s4_hs [IsProbabilityMeasure P] {Q :
     O → ℝ} (hQ : Measurable Q) {s : ℝ} (hm : ∀ u, ∫⁻ w, s4_e (u * Q w) ∂P ≤ s4_e (s ^ 2 * u ^ 2 /
     2)) {c : ℝ} (hc0 : 0 ≤ c) (hc : 2 * s ^ 2 * c < 1) : ∫⁻ w, s4_e (c * Q w ^ 2) ∂P ≤ ofReal ((1 -
@@ -3440,11 +3440,11 @@ private theorem s4_ip {E : Type*} [MeasurableSpace E]
     (indepFun_iff_map_prod_eq_prod_map_map hU.aemeasurable pk.aemeasurable).mp
       (ud.comp measurable_id (by fun_prop : Measurable fun d : Fin N → ℝ =>
         fun i : Fin k.1 => d ⟨i.1, i.2.trans k.2⟩))
-  have : IsProbabilityMeasure (P.map U) := Measure.isProbabilityMeasure_map hU.aemeasurable
-  have : IsProbabilityMeasure (P.map Pk) := Measure.isProbabilityMeasure_map pk.aemeasurable
-  have : IsProbabilityMeasure (P.map (D k)) := Measure.isProbabilityMeasure_map (hD k).aemeasurable
+  have : IsProbabilityMeasure (P.map U) := (Measure.isProbabilityMeasure_map_iff hU.aemeasurable).mpr inferInstance
+  have : IsProbabilityMeasure (P.map Pk) := (Measure.isProbabilityMeasure_map_iff pk.aemeasurable).mpr inferInstance
+  have : IsProbabilityMeasure (P.map (D k)) := (Measure.isProbabilityMeasure_map_iff (hD k).aemeasurable).mpr inferInstance
   have : IsProbabilityMeasure (P.map fun w => (U w, Pk w)) :=
-    Measure.isProbabilityMeasure_map (hU.prodMk pk).aemeasurable
+    (Measure.isProbabilityMeasure_map_iff (hU.prodMk pk).aemeasurable).mpr inferInstance
   rw [indepFun_iff_map_prod_eq_prod_map_map (hU.prodMk pk).aemeasurable (hD k).aemeasurable]
   refine (Measure.prod_eq fun A B hA hB => ?_).symm
   rw [Measure.map_apply (by fun_prop) (hA.prod hB)]
@@ -4129,7 +4129,7 @@ private theorem s4_wr (hW : IsIndepPlanarBMs W W' P) {fx fy fz : ℝ × ℝ → 
       rw [show (|x| ^ 3) ^ 2 = (|x| ^ 2) ^ 3 by ring, sq_abs]; ring
     rw [mul_pow]; nlinarith [h6 (DX k w), h6 (DY k w), sq_nonneg (|DX k w| ^ 3 - |DY k w| ^ 3)]
   obtain ⟨hi4, hl4⟩ := s4_mn ((s4_ms univ fun k _ => measurable_const.mul
-    (((x1 k).abs.pow_const 3).add ((y1 k).abs.pow_const 3))).pow_const 2).aestronglyMeasurable
+    (((continuous_abs.measurable.comp (x1 k)).pow_const 3).add ((continuous_abs.measurable.comp (y1 k)).pow_const 3))).pow_const 2).aestronglyMeasurable
     hd4 (fun _ => sq_nonneg _) hp4
   have hb4 : ∫ w, (∑ k : Fin (2 ^ m), M * (|DX k w| ^ 3 + |DY k w| ^ 3)) ^ 2 ∂P ≤
       4 * s4_gc * M ^ 2 * h := hl4.trans (by
@@ -4174,8 +4174,8 @@ private theorem s4_rr
         rw [sub_zero, zero_sub, abs_neg]
         exact (add_le_add (lb _) (lb _)).trans_eq (two_mul B).symm))
   have hdm : ∀ m s, Measurable fun w => |r5 m s w| := fun m s =>
-    (((measurable_const.mul (s4_ms _ fun _ _ => lc.measurable.comp ((u0 s).sub (u1 _)))).sub
-      (s4_lm hW lc (fun z => neg_le_of_abs_le (lb z)) s)).div_const 2).abs
+    continuous_abs.measurable.comp (((measurable_const.mul (s4_ms _ fun _ _ => lc.measurable.comp ((u0 s).sub (u1 _)))).sub
+      (s4_lm hW lc (fun z => neg_le_of_abs_le (lb z)) s)).div_const 2)
   have v3 : ∀ m (j : Fin (2 ^ m)), Integrable (fun w => r5 m (s4_t m j) w ^ 2) P := fun m j =>
     (integrable_const (B ^ 2)).mono' (((hdm m (s4_t m j)).pow_const 2).aestronglyMeasurable.congr
         (ae_of_all _ fun _ => sq_abs _)) (ae_of_all _ fun w => by
@@ -4379,7 +4379,7 @@ private theorem s4_el {f : ℕ → O → ℝ} {f0 : O → ℝ}
     Integrable (fun w => (f n w - f0 w) ^ 2) P) (l2 : Tendsto (fun n => ∫ w, (f n w - f0 w) ^ 2 ∂P)
     atTop (nhds 0)) {lam : ℝ} {C : ENNReal} (hb : ∀ n, ∫⁻ w, s4_e (lam * f n w) ∂P ≤ C) : ∫⁻ w, s4_e
     (lam * f0 w) ∂P ≤ C := by
-  obtain ⟨ns, -, ae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hfm hf0
+  obtain ⟨ns, -, ae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero
     (s4_nt hfm hf0 hi l2)).exists_seq_tendsto_ae
   calc ∫⁻ w, s4_e (lam * f0 w) ∂P
       = ∫⁻ w, liminf (fun k => s4_e (lam * f (ns k) w)) atTop ∂P :=
@@ -4508,13 +4508,13 @@ private theorem s4_expMoment_le_bound {Ω : Type*} [MeasurableSpace Ω]
         have h2 : Integrable (fun w => 2 * (dyadicDoubleSum Kx W W' m w - Id w) ^ 2 +
             2 * (dyadicDoubleSum Kx W W' m w - Sm m w) ^ 2) P :=
           (h1.const_mul 2).add ((ti m).const_mul 2)
-        obtain ⟨hi, hl⟩ := s4_mn (f := fun w => (Sm m w - Id w) ^ 2) (((sm m).sub hId.1.1).pow 2)
+        obtain ⟨hi, hl⟩ := s4_mn (f := fun w => (Sm m w - Id w) ^ 2) (((sm m).sub hId.1.aestronglyMeasurable).pow 2)
           h2 (fun _ => sq_nonneg _) fun w => by
             exact (fun a b c : ℝ => show (c - b) ^ 2 ≤ 2 * (a - b) ^ 2 + 2 * (a - c) ^ 2 by
               nlinarith [sq_nonneg (a - b + (a - c))]) (dyadicDoubleSum Kx W W' m w) _ _
         exact ⟨hi, hl.trans_eq (by rw [integral_add (h1.const_mul 2) ((ti m).const_mul 2),
           integral_const_mul, integral_const_mul])⟩
-      refine ⟨Id, hId.1, ?_, s4_el sm hId.1.1 (fun m => (hSd m).1)
+      refine ⟨Id, hId.1, ?_, s4_el sm hId.1.aestronglyMeasurable (fun m => (hSd m).1)
         (squeeze_zero (fun _ => integral_nonneg fun _ => sq_nonneg _) (fun m => (hSd m).2)
           (by simpa using (hId.2.const_mul 2).add (tt.const_mul 2)))
         (s4_de hW he (hdm n) qc (xc.add zc) (fun z => (mb z).2.1) ll hlam)⟩
@@ -4524,16 +4524,15 @@ private theorem s4_expMoment_le_bound {Ω : Type*} [MeasurableSpace Ω]
       have hm1 := fun m => (s4_bd hW kc m0 (fun _ _ => (mb _).1) m).1
       have hm2 := fun m => (s4_bd hW (rp e he).1 b0 bb m).1
       have hle : eLpNorm (Id - Ie e) 2 P ≤ ofReal B := ge_of_tendsto (x := atTop) (by
-        simpa using ((s4_nt (fun m => (hm1 m).1) hId.1.1
+        simpa using ((s4_nt (fun m => (hm1 m).aestronglyMeasurable) hId.1.aestronglyMeasurable
           (fun m => ((hm1 m).sub hId.1).integrable_sq) hId.2).add_const (ofReal B)).add
-          (s4_nt (fun m => (hm2 m).1) (hIe e he).1.1
+          (s4_nt (fun m => (hm2 m).aestronglyMeasurable) (hIe e he).1.aestronglyMeasurable
             (fun m => ((hm2 m).sub (hIe e he).1).integrable_sq) (hIe e he).2))
         (Eventually.of_forall fun m => by
           let S1 := dyadicDoubleSum Kx W W' m; let S2 := dyadicDoubleSum (regLogPlusInv e) W W' m
           rw [show Id - Ie e = (Id - S1) + (S1 - S2) + (S2 - Ie e) by abel]
-          refine (eLpNorm_add_le ((hId.1.sub (hm1 m)).add ((hm1 m).sub (hm2 m))).1
-            ((hm2 m).sub (hIe e he).1).1 one_le_two).trans (add_le_add
-              ((eLpNorm_add_le (hId.1.sub (hm1 m)).1 ((hm1 m).sub (hm2 m)).1 one_le_two).trans
+          refine (eLpNorm_add_le one_le_two).trans (add_le_add
+              ((eLpNorm_add_le one_le_two).trans
                 (add_le_add ?_ ?_)) le_rfl)
           · rw [show Id - S1 = -(S1 - Id) by abel, eLpNorm_neg]
           · rw [s4_n2 ((hm1 m).sub (hm2 m)), show S1 - S2 =
@@ -4544,7 +4543,7 @@ private theorem s4_expMoment_le_bound {Ω : Type*} [MeasurableSpace Ω]
                 (fun z u => by simpa [regLogPlusInv] using ka (z - u)) m).2⟩))
       rw [s4_n2 (hId.1.sub (hIe e he).1)] at hle
       exact (Real.sqrt_le_left q0).mp ((ENNReal.ofReal_le_ofReal_iff q0).mp hle)
-    choose Id im id1 ie using dx; exact s4_el (fun n => (im n).1) (hIe e he).1.1
+    choose Id im id1 ie using dx; exact s4_el (fun n => (im n).aestronglyMeasurable) (hIe e he).1.aestronglyMeasurable
       (fun n => ((im n).sub (hIe e he).1).integrable_sq)
       (squeeze_zero (fun _ => integral_nonneg fun _ => sq_nonneg _) id1 (by simpa using
         (((by simpa [ds] using iv 8 : Tendsto ds atTop (nhds 0)).const_mul 2).div_const e).pow 2))
@@ -4553,13 +4552,13 @@ private theorem s4_expMoment_le_bound {Ω : Type*} [MeasurableSpace Ω]
   have hem : ∀ n, es n ∈ Set.Ioo (0 : ℝ) (1 / 2) := fun n => ⟨by positivity,
     by dsimp [es]; rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith⟩
   have h0b : expMoment P I J lam 0 ≤ ofReal (s4_bound lam) := by
-    simpa [expMoment, s4_e] using s4_el (fun n => (hIe (es n) (hem n)).1.1) hI.1.1
+    simpa [expMoment, s4_e] using s4_el (fun n => (hIe (es n) (hem n)).1.aestronglyMeasurable) hI.1.aestronglyMeasurable
       (fun n => ((hIe (es n) (hem n)).1.sub hI.1).integrable_sq)
       ((s3_regLogPlusInv_tendsto hW hI Ie hIe).comp
         (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within es (by simpa [es] using iv 2)
           (Eventually.of_forall fun n => (hem n).1))) fun n => eb (es n) (hem n)
   refine ⟨mn, h0b, Real.continuous_exp.comp_aestronglyMeasurable
-    ((hI.1.1.const_mul lam).sub (hJ.1.1.const_mul mu)), ?_⟩
+    ((hI.1.aestronglyMeasurable.const_mul lam).sub (hJ.1.aestronglyMeasurable.const_mul mu)), ?_⟩
   rw [hasFiniteIntegral_def, lintegral_congr fun _ => Real.enorm_eq_ofReal (exp_pos _).le]
   exact (mn.trans h0b).trans_lt ofReal_lt_top
 
@@ -4602,7 +4601,7 @@ private theorem s4_abs_tail_le {Ω : Type*} [MeasurableSpace Ω]
       refine (ENNReal.mul_le_mul_iff_right (ofReal_pos.mpr (exp_pos (l0 * u))).ne'
         ofReal_ne_top).mp (((mul_le_mul_right (measure_mono fun w (hw : u ≤ s * I w) =>
         s4_e3 (by linarith [mul_le_mul_of_nonneg_left hw hl0.le])) _).trans
-        ((mul_meas_ge_le_lintegral₀ (s4_e1.comp_aemeasurable (hI.1.1.aemeasurable.const_mul _))
+        ((mul_meas_ge_le_lintegral₀ (s4_e1.comp_aemeasurable (hI.1.aemeasurable.const_mul _))
           _).trans hb)).trans_eq ?_)
       rw [← ofReal_mul (exp_pos _).le, mul_left_comm, ← exp_add,
         show l0 * u + -u / (4 * Real.pi) = 0 by dsimp [l0]; ring, Real.exp_zero, mul_one]
@@ -4635,8 +4634,8 @@ private theorem s4_amperean_expMoment_le {Ω : Type*} [MeasurableSpace Ω]
   have hb2 : ∫⁻ w, s4_e (β / Real.pi * I2 w) ∂P ≤ ofReal (s4_bound (β / Real.pi)) := by
     simpa [expMoment, s4_e] using (s4_expMoment_le_bound sw hI2 hJ2 hl le_rfl).2.1
   have cs := lintegral_mul_le_Lp_mul_Lq P Real.HolderConjugate.two_two
-    (s4_e1.comp_aemeasurable ((hI1.1.1.aemeasurable.const_mul (β / Real.pi)).div_const 2))
-    (s4_e1.comp_aemeasurable ((hI2.1.1.aemeasurable.const_mul (β / Real.pi)).div_const 2))
+    (s4_e1.comp_aemeasurable ((hI1.1.aemeasurable.const_mul (β / Real.pi)).div_const 2))
+    (s4_e1.comp_aemeasurable ((hI2.1.aemeasurable.const_mul (β / Real.pi)).div_const 2))
   dsimp only [Function.comp_def] at cs; simp_rw [s4_e4, div_mul_cancel₀ _ (two_ne_zero' ℝ)] at cs
   refine ((lintegral_mono_ae (by
     filter_upwards [hJ.2.1, hd] with w h0 h
@@ -4687,7 +4686,7 @@ private theorem s5a_q {f : ℕ → CanonOmega → ℝ} {f0 : CanonOmega → ℝ}
   have h0 : Tendsto (fun n => ENNReal.ofReal (sqrt (∫ o, (f n o - f0 o) ^ 2 ∂s2_canonP)))
       atTop (nhds 0) := by simpa [Function.comp_def] using
     ((ENNReal.continuous_ofReal.comp continuous_sqrt).tendsto 0).comp hl2
-  refine (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n => (hf n).1) hf0.1
+  refine (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero
     (h0.congr fun n => ?_)).exists_seq_tendsto_ae
   simpa [sqrt_eq_rpow] using
     (((hf n).sub hf0).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top).symm
@@ -5013,13 +5012,13 @@ private theorem s5_cm_seq_lower_bound {X J : CanonOmega → ℝ} {Xn : ℕ → C
     ENNReal.ofReal (p0 / 2) * ENNReal.ofReal (exp (Mdet - 2 - (sqrt (V + 1) + sqrt (E + 1)) / sqrt
     (p0 / 2) - E / 2)) ≤ ∫⁻ o in {o | J o ≤ η}, ENNReal.ofReal (exp (X o)) ∂s2_canonP := by
   have := s2_canon_isIndepPlanarBMs.1.1; obtain ⟨z, hz, sb⟩ := s5a_q hXn hX hl2
-  generalize s2_canonP = P0 at *; set X' := hX.1.mk X; set J' := hJ.1.mk J
-  have xm := hX.1.stronglyMeasurable_mk.measurable; have jm := hJ.1.stronglyMeasurable_mk.measurable
-  have q0 := Measure.QuasiMeasurePreserving.mk hTm hac; let Y (k : ℕ) := (hXn (z k)).1.mk (Xn (z k))
-  have ym (k) := (hXn (z k)).1.stronglyMeasurable_mk.measurable
-  have ya (k : ℕ) := q0.ae (hXn (z k)).1.ae_eq_mk
+  generalize s2_canonP = P0 at *; set X' := hX.aestronglyMeasurable.mk X; set J' := hJ.aestronglyMeasurable.mk J
+  have xm := hX.aestronglyMeasurable.stronglyMeasurable_mk.measurable; have jm := hJ.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have q0 := Measure.QuasiMeasurePreserving.mk hTm hac; let Y (k : ℕ) := (hXn (z k)).aestronglyMeasurable.mk (Xn (z k))
+  have ym (k) := (hXn (z k)).aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have ya (k : ℕ) := q0.ae (hXn (z k)).aestronglyMeasurable.ae_eq_mk
   have ty : ∀ᵐ o ∂P0, Tendsto (fun k => Y k (T o)) atTop (nhds (X' (T o))) := by
-    filter_upwards [q0.ae sb, q0.ae hX.1.ae_eq_mk, ae_all_iff.mpr ya] with _ t x y
+    filter_upwards [q0.ae sb, q0.ae hX.aestronglyMeasurable.ae_eq_mk, ae_all_iff.mpr ya] with _ t x y
     exact (x ▸ t).congr y
   let bd (k) := {o | 1 ≤ dist (Y k (T o)) (X' (T o))}
   obtain ⟨k, ⟨k1, k2⟩, hR, RV, Rg⟩ := (((((tendstoInMeasure_of_tendsto_ae
@@ -5040,9 +5039,9 @@ private theorem s5_cm_seq_lower_bound {X J : CanonOmega → ℝ} {Xn : ℕ → C
   have p2 : p0 / 2 ≤ p := (ofReal_le_iff_le_toReal uf).mp ug
   have hp : 0 < p := (half_pos hp0).trans_le p2
   let F := {o | J' o ≤ η}.indicator fun o => ENNReal.ofReal (exp (X' o))
-  rw [← lintegral_indicator₀ (nullMeasurableSet_le hJ.1.aemeasurable aemeasurable_const),
+  rw [← lintegral_indicator₀ (nullMeasurableSet_le hJ.aemeasurable aemeasurable_const),
     lintegral_congr_ae (g := F) (by
-      filter_upwards [hX.1.ae_eq_mk, hJ.1.ae_eq_mk] with o (x : X o = X' o) (j : J o = J' o)
+      filter_upwards [hX.aestronglyMeasurable.ae_eq_mk, hJ.aestronglyMeasurable.ae_eq_mk] with o (x : X o = X' o) (j : J o = J' o)
       by_cases q : J' o ≤ η <;> simp [F, q, j, x]),
     hcm F ((measurable_ofReal.comp (continuous_exp.measurable.comp xm)).indicator
       (measurableSet_le jm measurable_const))]
@@ -5087,7 +5086,7 @@ private theorem s5_cm_seq_lower_bound {X J : CanonOmega → ℝ} {Xn : ℕ → C
   rw [ofReal_integral_eq_lintegral_ofReal li (.of_forall fun _ => le_max_left _ _),
     ← lintegral_const_mul' _ _ ofReal_ne_top]
   refine (lintegral_mono_ae ((ae_restrict_iff' um).mpr ?_)).trans (setLIntegral_le_lintegral _ _)
-  filter_upwards [hJ_le, q0.ae hJ.1.ae_eq_mk, Rg, ya k] with o hj (je : J (T o) = J' (T o)) hr hy hU
+  filter_upwards [hJ_le, q0.ae hJ.aestronglyMeasurable.ae_eq_mk, Rg, ya k] with o hj (je : J (T o) = J' (T o)) hr hy hU
   have jt : T o ∈ {o | J' o ≤ η} := show J' (T o) ≤ η by rw [← je]; exact hj hU.1
   simp only [F, indicator_of_mem jt, ← ofReal_mul (exp_pos _).le, ← exp_add]
   refine ofReal_le_ofReal ((mul_le_mul_of_nonneg_left (max_le (exp_pos _).le
@@ -6383,13 +6382,13 @@ private theorem s5b_g {Ω1 Ω2 : Type*} [MeasurableSpace Ω1] [MeasurableSpace �
       ∫⁻ w in {w | J2 w ≤ η}, ofReal (exp (l * X2 w)) ∂P2 := by
   have g (G : ℝ × ℝ → ENNReal) (hG : Measurable G) :
       ∫⁻ w, G (X1 w, J1 w) ∂P1 = ∫⁻ w, G (X2 w, J2 w) ∂P2 := by
-    rw [← lintegral_map' hG.aemeasurable (a1.1.aemeasurable.prodMk b1.1.aemeasurable), hl,
-      lintegral_map' hG.aemeasurable (a2.1.aemeasurable.prodMk b2.1.aemeasurable)]
+    rw [← lintegral_map' hG.aemeasurable (a1.aemeasurable.prodMk b1.aemeasurable), hl,
+      lintegral_map' hG.aemeasurable (a2.aemeasurable.prodMk b2.aemeasurable)]
   refine ⟨fun l m => g (fun p => ofReal (exp (l * p.1 - m * p.2))) (by fun_prop), fun l η => ?_⟩
   rw [← lintegral_indicator₀ (s := {w | J1 w ≤ η})
-      (b1.1.aemeasurable.nullMeasurable measurableSet_Iic),
+      (b1.aemeasurable.nullMeasurable measurableSet_Iic),
     ← lintegral_indicator₀ (s := {w | J2 w ≤ η})
-      (b2.1.aemeasurable.nullMeasurable measurableSet_Iic)]
+      (b2.aemeasurable.nullMeasurable measurableSet_Iic)]
   exact g (indicator {p | p.2 ≤ η} fun p => ofReal (exp (l * p.1)))
     (Measurable.indicator (by fun_prop) (measurableSet_le measurable_snd measurable_const))
 
@@ -6400,7 +6399,7 @@ private theorem s5b_h {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X J : 
     ∫⁻ w, ofReal (exp (l * X w - Φ (J w))) ∂P = ⊤ := by
   refine top_unique ?_; rw [← mul_top (ofReal_pos.mpr (exp_pos (-B))).ne', ← ht,
     ← lintegral_indicator₀ (s := {w | J w ≤ η})
-      (m5.1.aemeasurable.nullMeasurable measurableSet_Iic),
+      (m5.aemeasurable.nullMeasurable measurableSet_Iic),
     ← lintegral_const_mul' _ _ ofReal_ne_top]
   refine lintegral_mono_ae (h0.mono fun w h1 => ?_); by_cases h : w ∈ {w | J w ≤ η}
   · rw [indicator_of_mem h, ← ofReal_mul (exp_pos _).le, ← exp_add]
