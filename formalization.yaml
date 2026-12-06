@@ -1,0 +1,311 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-476975"
+  description: >-
+    Lean 4 formalization resolving MathOverflow question 476975 on the joint exponential moments
+    E[exp(lam * I - mu * J)] of the truncated logarithmic double Ito integral I and mutual
+    intersection local time J of two independent standard planar Brownian motions on [0, 1]:
+    finiteness for all |lam| < 1 / (3 * pi) and mu >= 0 (already at mu = 0), small-intersection
+    divergence E[exp(lam * I) 1_{J <= eta}] = top and E[exp(lam * I - mu * J)] = top for all
+    |lam| > ellipseThreshold (< 71 / 20), eta > 0, and mu >= 0, directional critical threshold
+    curves, and companion transitions for the mutual Amperean and untruncated integrals.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv:
+    - "math.PR"
+  msc2020:
+    - "60E15"
+    - "60F10"
+    - "60H05"
+    - "60J55"
+    - "60J65"
+
+sources:
+  - id: "proof-paper"
+    type: "original-proof"
+    title: >-
+      Exponential Moments and Phase Transition for a Planar Brownian Double Stochastic Integral
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    year: 2026
+    relationship: "other"
+    author_endorsement: "participated"
+    notes: >-
+      Complete proof and exposition included in paper/mathoverflow_476975.tex and
+      paper/mathoverflow_476975.pdf.
+  - id: "mo-476975"
+    type: "forum"
+    title: "Does double stochastic integral have exponential moments?"
+    authors:
+      - "Isao"
+    year: 2024
+    url: "https://mathoverflow.net/questions/476975"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      MathOverflow question 476975 (asked August 15, 2024), asking for which parameters lam != 0
+      and mu >= 0 the joint exponential moment E[exp(lam * I - mu * J)] of the planar Brownian
+      truncated logarithmic double stochastic integral I and mutual intersection local time J is
+      finite and for which parameters it is infinite.
+  - id: "sauzedde-2024"
+    type: "preprint"
+    title: >-
+      Renormalised Amperean area of Brownian motions and Symanzik representation of the 2D abelian
+      Yang-Mills-Higgs field
+    authors:
+      - "I. Sauzedde"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.16781"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      arXiv:2412.16781 (December 2024): constructs the renormalized mutual Amperean area of planar
+      Brownian motions and loops and establishes small-coupling exponential integrability via a
+      one-variable Green-kernel Ito decomposition.
+  - id: "geman-horowitz-rosen-1984"
+    type: "paper"
+    title: "A local time analysis of intersections of Brownian paths in the plane"
+    authors:
+      - "D. Geman"
+      - "J. Horowitz"
+      - "J. Rosen"
+    year: 1984
+    url: "https://doi.org/10.1214/aop/1176993375"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      Annals of Probability 12 (1984), no. 1, 86-107: foundational construction and analysis of
+      mutual intersection local time of planar Brownian motions.
+  - id: "le-gall-1992"
+    type: "proceedings"
+    title: "Some properties of planar Brownian motion"
+    authors:
+      - "J.-F. Le Gall"
+    year: 1992
+    url: "https://doi.org/10.1007/BFb0084700"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      Ecole d'Ete de Probabilites de Saint-Flour XX (1990), Lecture Notes in Mathematics, vol. 1527,
+      Springer, Berlin, 1992, 111-229: reference for planar Brownian intersection local times and
+      their exponential moments.
+
+status:
+  scope: >-
+    Complete axiom-free resolution of MathOverflow question 476975 on the two-parameter exponential
+    moments E[exp(lam * I - mu * J)] (lam != 0, mu >= 0) of independent standard planar Brownian
+    motions on [0, 1], including: explicit Levy-Ciesielski Haar-Schauder construction on
+    Fin 4 -> N -> R; L^2 existence, almost-sure uniqueness, mollified consistency, exact moments
+    (E[I] = 0, 0 < E[I^2] < infinity, E[J] = (log 2) / pi), and joint-law invariance across all
+    realizations; explicit small-coupling bound E[exp(lam * I - mu * J)] <= smallLambdaBound lam
+    for all |lam| < 1 / (3 * pi) and mu >= 0 together with the exponential tail bound
+    P(|I| >= u) <= 4 exp(-u / (4 * pi)); small-intersection divergence
+    E[exp(lam * I) 1_{J <= eta}] = top, nonlinear penalty non-rescue
+    E[exp(lam * I - Phi(J))] = top, and E[exp(lam * I - mu * J)] = top for all
+    |lam| > ellipseThreshold (< 71 / 20), eta > 0, and mu >= 0 via separated multi-winding
+    arc-length confocal Joukowsky ellipses; realization-invariant monotone directional critical
+    curves in [1 / (3 * pi), ellipseThreshold]; two-sided transition (|beta| < 1 / 3 finite,
+    |beta| > 4 * pi divergent for both signs and all mu >= 0) for the truncated mutual Amperean Ito
+    integral; and universal divergence for all lam != 0 and mu >= 0 for the untruncated double
+    integral. Exact numerical evaluation of critLambda P I J mu and boundary behavior at the
+    critical endpoints remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization,
+        independent kernel and comparator verification, and companion AMS LaTeX paper authoring.
+      cost:
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: >-
+        Problem sourced from MathOverflow question 476975 by Isao; formalized from first principles
+        on top of Mathlib.Probability.Distributions.Gaussian.Real and
+        Mathlib.Probability.Independence.InfinitePi without sorry, decide tactic, native_decide,
+        heartbeat overrides, or custom axioms, and audited independently.
+  spend_usd: "not tracked"
+  notes: >-
+    Human author directed problem selection, prior-art verification, and submission review; Gemini
+    agents developed the proofs and Lean 4 formalization in Mathoverflow476975.lean and prepared
+    paper/mathoverflow_476975.tex.
+
+fidelity:
+  divergences: >-
+    None: IsIndepPlanarBMs formalizes two independent standard planar Brownian motions on [0, 1]
+    over an arbitrary probability space (with non-vacuous existence proved on CanonOmega),
+    IsDoubleLogIntegral formalizes I as the L^2 limit of dyadic Riemann-Ito sums of the truncated
+    Euclidean logarithmic kernel log_+(|W_s - W'_t|^(-1)) against dW_{1, s} dW'_{1, t} (consistent
+    with smooth eps-mollifications by doubleLogIntegral_reg_tendsto, while the untruncated kernel
+    -log |W_s - W'_t| is also resolved in doubleRawLogIntegral_expMoment_eq_top and the dot-product
+    Amperean kernel in mutualAmpereanIto_expMoment_transition), and IsIntersectionLocalTime
+    formalizes J as the almost surely nonnegative L^2 limit of unit-mass planar Gaussian heat-kernel
+    integrals as eps -> 0+.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Independently checked against Challenge.lean using lean4export and comparator, audited with
+    leanchecker, verified to depend only on propext, Classical.choice, and Quot.sound, and built
+    with warningAsError and the Mathlib standard linter set enabled.
+
+alignment:
+  definitions:
+    - source: "Section 1.3 (Independent standard planar Brownian motions on [0, 1])"
+      lean: "Mathoverflow476975.IsIndepPlanarBMs"
+      module: "Mathoverflow476975"
+      note: >-
+        Two independent standard planar Brownian motions on [0, 1], with companions CanonOmega,
+        IsStdBrownian, and euclidDist.
+    - source: "Section 1.1 and Section 1.3, Equations (1.1), (1.4), (1.5), and (1.11) (Double Ito integrals)"
+      lean: "Mathoverflow476975.IsDoubleLogIntegral"
+      module: "Mathoverflow476975"
+      note: >-
+        L^2 dyadic double Ito integral of logPlusInv, with companions logInv, regLogPlusInv,
+        dyadicDoubleSum, dyadicDoubleLogSum, dyadicDoubleSumSecond, IsDoubleKernelIntegral,
+        IsDoubleRawLogIntegral, and IsMutualAmpereanIto.
+    - source: "Section 1.1, Equation (1.2) (Planar mutual intersection local time)"
+      lean: "Mathoverflow476975.IsIntersectionLocalTime"
+      module: "Mathoverflow476975"
+      note: >-
+        L^2 limit of heat-kernel approximations approxIntersectionLocalTime built from the unit-mass
+        two-dimensional Gaussian kernel planarHeatKernel.
+    - source: "Section 1.3, Equations (1.3), (1.6), (1.8), and (1.9) (Moments and critical thresholds)"
+      lean: "Mathoverflow476975.expMoment"
+      module: "Mathoverflow476975"
+      note: >-
+        Joint exponential moment E[exp(lam * I - mu * J)] in ENNReal, with companions critLambda,
+        ellipseRatio, ellipseThreshold, and smallLambdaBound.
+  statements:
+    - source: "Theorem 1.1 (Canonical realization of independent planar Brownian motions with I and J)"
+      lean: "Mathoverflow476975.exists_indepPlanarBMs_with_integrals"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Constructs a probability measure P on CanonOmega = Fin 4 -> N -> R supporting independent
+        standard planar Brownian motions W, W' together with their double integral I and mutual
+        intersection local time J.
+    - source: "Theorem 1.1(1) (L^2 existence, uniqueness, centering, positivity, and Ito isometry for I)"
+      lean: "Mathoverflow476975.doubleLogIntegral_exists_unique_and_moments"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves L^2 existence and almost-sure uniqueness of I, E[I] = 0, 0 < E[I^2], and the exact
+        two-parameter Ito isometry on [0, 1]^2.
+    - source: "Theorem 1.1(1) (Mollified L^2 consistency I_eps -> I)"
+      lean: "Mathoverflow476975.doubleLogIntegral_reg_tendsto"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves L^2 existence of smoothly regularized double integrals I_eps for eps in (0, 1 / 2)
+        and L^2 convergence I_eps -> I as eps -> 0+.
+    - source: "Theorem 1.1(2) (L^2 existence, uniqueness, and exact mean E[J] = (log 2) / pi)"
+      lean: "Mathoverflow476975.intersectionLocalTime_exists_unique_and_mean"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves L^2 existence and almost-sure uniqueness of the planar mutual intersection local time
+        J together with E[J] = (log 2) / pi.
+    - source: "Theorem 1.1(3) (Realization invariance of the joint law and exponential moments)"
+      lean: "Mathoverflow476975.expMoment_invariance"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Identifies the pushforward law of (I, J) and expMoment P I J lam mu across any two
+        realizations of independent standard planar Brownian motions on [0, 1].
+    - source: "Theorem 1.2, Equation (1.6) (Small-coupling exponential integrability for |lam| < 1 / (3 * pi))"
+      lean: "Mathoverflow476975.expMoment_lt_top_of_abs_lt"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        For |lam| < 1 / (3 * pi) and mu >= 0, proves E[exp(lam * I - mu * J)] <= E[exp(lam * I)] <=
+        smallLambdaBound lam < top and Bochner integrability of exp(lam * I - mu * J).
+    - source: "Theorem 1.2, Equation (1.7) (Explicit exponential tail bound for |I|)"
+      lean: "Mathoverflow476975.doubleLogIntegral_abs_tail_le"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves P(|I| >= u) <= 4 * exp(-u / (4 * pi)) for every u >= 0.
+    - source: "Lemma 2.4 and Theorem 1.3 (Bounds 0 < ellipseThreshold < 71 / 20)"
+      lean: "Mathoverflow476975.ellipseThreshold_bounds"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Establishes strict positivity and the certified rational upper bound ellipseThreshold <
+        71 / 20 via the confocal ellipse of aspect ratio q = 3 / 5.
+    - source: "Theorem 1.3(1) (Small-intersection exponential blow-up on {J <= eta})"
+      lean: "Mathoverflow476975.lintegral_exp_small_intersection_eq_top"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        For every |lam| > ellipseThreshold and every eta > 0, proves
+        E[exp(lam * I) * 1_{J <= eta}] = top.
+    - source: "Theorem 1.3(2) (Nonlinear intersection-local-time penalty non-rescue)"
+      lean: "Mathoverflow476975.lintegral_exp_sub_penalty_eq_top"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        For every |lam| > ellipseThreshold, eta > 0, and Phi : R -> R bounded above on [0, eta],
+        proves E[exp(lam * I - Phi(J))] = top.
+    - source: "Theorem 1.3(3) (Large-coupling divergence for all mu >= 0)"
+      lean: "Mathoverflow476975.expMoment_eq_top_of_abs_gt"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        For every |lam| > ellipseThreshold and mu >= 0, proves expMoment P I J lam mu = top.
+    - source: "Theorem 1.3(3) (Explicit rational divergence threshold |lam| >= 71 / 20)"
+      lean: "Mathoverflow476975.expMoment_eq_top_of_ge_rational"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        For every |lam| >= 71 / 20 and mu >= 0, proves expMoment P I J lam mu = top.
+    - source: "Theorem 1.4 (Realization-invariant monotone directional critical threshold curves)"
+      lean: "Mathoverflow476975.critLambda_phase_transition"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves monotonicity on [0, infinity), realization invariance, uniform bounds in
+        [1 / (3 * pi), ellipseThreshold], and sharp finiteness/divergence separation for
+        critLambda P I J mu and critLambda P (-I) J mu across all mu >= 0.
+    - source: "Theorem 1.5 (Two-sided transition for the truncated mutual Amperean Ito integral)"
+      lean: "Mathoverflow476975.mutualAmpereanIto_expMoment_transition"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves L^2 existence of Idot, finiteness of expMoment P Idot J beta mu for |beta| < 1 / 3
+        and mu >= 0, and divergence on {J <= eta} and for all mu >= 0 whenever |beta| > 4 * pi.
+    - source: "Theorem 1.6 (Universal divergence for the untruncated logarithmic double integral)"
+      lean: "Mathoverflow476975.doubleRawLogIntegral_expMoment_eq_top"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Proves L^2 existence of Iraw and universal divergence E[exp(lam * Iraw) * 1_{J <= eta}] =
+        top and expMoment P Iraw J lam mu = top for all lam != 0, eta > 0, and mu >= 0.
+    - source: "Theorems 1.1, 1.2, and 1.3 (Complete resolution of MathOverflow question 476975)"
+      lean: "Mathoverflow476975.mo_476975"
+      module: "Mathoverflow476975"
+      status: "proved"
+      note: >-
+        Combines non-vacuous canonical existence on Fin 4 -> N -> R with explicit thresholds
+        0 < lam0 <= lam1 separating E[exp(lam * I - mu * J)] < top (lam != 0, |lam| < lam0,
+        mu >= 0) from E[exp(lam * I - mu * J)] = top (|lam| > lam1, mu >= 0) across all
+        realizations.

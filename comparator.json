@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow476975.exists_indepPlanarBMs_with_integrals",
+    "Mathoverflow476975.doubleLogIntegral_exists_unique_and_moments",
+    "Mathoverflow476975.doubleLogIntegral_reg_tendsto",
+    "Mathoverflow476975.intersectionLocalTime_exists_unique_and_mean",
+    "Mathoverflow476975.expMoment_invariance",
+    "Mathoverflow476975.expMoment_lt_top_of_abs_lt",
+    "Mathoverflow476975.doubleLogIntegral_abs_tail_le",
+    "Mathoverflow476975.ellipseThreshold_bounds",
+    "Mathoverflow476975.lintegral_exp_small_intersection_eq_top",
+    "Mathoverflow476975.lintegral_exp_sub_penalty_eq_top",
+    "Mathoverflow476975.expMoment_eq_top_of_abs_gt",
+    "Mathoverflow476975.expMoment_eq_top_of_ge_rational",
+    "Mathoverflow476975.critLambda_phase_transition",
+    "Mathoverflow476975.mutualAmpereanIto_expMoment_transition",
+    "Mathoverflow476975.doubleRawLogIntegral_expMoment_eq_top",
+    "Mathoverflow476975.mo_476975"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

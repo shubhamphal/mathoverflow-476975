@@ -1,0 +1,1812 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Lell}{\Lambda_{\mathrm{ell}}}
+\newcommand{\Iraw}{I_{\mathrm{raw}}}
+\newcommand{\Idot}{I_{\mathrm{dot}}}
+\newcommand{\Kraw}{K_{\mathrm{raw}}}
+\newcommand{\Pcan}{\PP_{\mathrm{can}}}
+\newcommand{\Ecan}{\EE_{\mathrm{can}}}
+\newcommand{\Ocan}{\Omega_{\mathrm{can}}}
+\newcommand{\Wcan}{W^{\mathrm{can}}}
+\newcommand{\Wpcan}{W'^{\mathrm{can}}}
+\newcommand{\Per}{\mathrm{Per}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\atanh}{\mathrm{arctanh}}
+\newcommand{\Ito}{\mathrm{It\hat{o}}}
+\newcommand{\br}{\mathrm{br}}
+\newcommand{\detm}{\mathrm{det}}
+\newcommand{\inn}{\mathrm{in}}
+\newcommand{\outt}{\mathrm{out}}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\##2})}
+
+\title[Exponential Moments of a Planar Brownian Double Integral]{Exponential Moments and Phase Transition for a\\Planar Brownian Double Stochastic Integral}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 60H05, 60J55; Secondary 60E15, 60F10, 60J65.}
+\keywords{Planar Brownian motion, double stochastic integral, logarithmic kernel, intersection local time, Cameron--Martin shift, confocal ellipses, Amperean area.}
+
+\begin{document}
+
+\begin{abstract}
+Let $W = (W_1, W_2)$ and $W' = (W'_1, W'_2)$ be two independent standard planar Brownian motions
+indexed by $[0, 1]$, let
+\[
+  I = \int_0^1 \int_0^1 \log_+\bigl(|W_s - W'_t|^{-1}\bigr)\,\dd W_{1,s}\,\dd W'_{1,t}
+\]
+be their truncated logarithmic double It\^o integral with respect to the Euclidean norm
+$|z| = \sqrt{z_1^2 + z_2^2}$ on $\R^2$, where $\log_+(x) = \max(0, \log x)$, and let
+\[
+  J = \lim_{\varepsilon \to 0^+} \int_0^1 \int_0^1
+    \frac{1}{2\pi\varepsilon}\exp\Bigl(-\frac{|W_s - W'_t|^2}{2\varepsilon}\Bigr)\,\dd s\,\dd t
+\]
+be their planar mutual intersection local time in $L^2$. We determine the two-parameter
+exponential-moment phase transition for $\EE[\exp(\lambda I - \mu J)]$ across $\lambda \neq 0$ and
+$\mu \ge 0$, resolving an open problem posed by Isao. Via a regularized harmonic-conjugate It\^o
+decomposition, conditional Gaussian moment generating functions, and Dirichlet--Beta simplex
+occupation inequalities, we prove that for every $\lambda \in \R$ with
+$|\lambda| < 1/(3\pi) \approx 0.10610330$ and every $\mu \ge 0$,
+\[
+  \EE\bigl[\exp(\lambda I - \mu J)\bigr]
+  \le \EE\bigl[\exp(\lambda I)\bigr]
+  \le \exp\Bigl(\frac{4\lambda^2}{\delta}\Bigr)
+      \Bigl(1 - \frac{9\pi^2\lambda^2}{1 - \delta}\Bigr)^{-1/4}
+  < \infty,
+  \qquad
+  \delta = \frac{1 - 3\pi|\lambda|}{2},
+\]
+so exponential integrability already holds at $\mu = 0$ and $|I|$ satisfies an explicit exponential
+tail bound. Conversely, using two-scale separated finite-dimensional Cameron--Martin shifts around
+arc-length-parametrized multi-winding confocal Joukowsky ellipses, we prove that for every
+$\lambda \in \R$ with $|\lambda| > \Lell$ and every $\eta > 0$,
+\[
+  \EE\bigl[\exp(\lambda I)\,\ind_{\{J \le \eta\}}\bigr] = \infty,
+\]
+where
+\[
+  \Lell = \inf_{q \in (0, 1)} \frac{1 + q}{2\pi^2 q}
+    \Bigl(\int_0^{2\pi} \sqrt{\sin^2\theta + q^2\cos^2\theta}\,\dd\theta\Bigr)^2
+  \approx 3.52111319 < \frac{71}{20} = 3.55.
+\]
+Hence $\EE[\exp(\lambda I - \mu J)] = \infty$ for all $|\lambda| > \Lell$ and all $\mu \ge 0$, and
+$\EE[\exp(\lambda I - \Phi(J))] = \infty$ for every penalty $\Phi : \R \to \R$ bounded above on
+$[0, \eta]$: intersection-local-time damping cannot prevent large-coupling divergence because the
+blow-up is driven by separated multi-winding excursions with arbitrarily small intersection cost.
+Consequently, the directional critical thresholds $\lambda_+(\mu)$ and $\lambda_-(\mu)$ are
+realization-invariant, nondecreasing on $[0, \infty)$, and bounded between $1/(3\pi)$ and
+$\Lell < 71/20$ uniformly in $\mu \ge 0$. We also prove a two-sided transition for the truncated
+planar mutual Amperean It\^o integral ($|\beta| < 1/3$ finite and $|\beta| > 4\pi$ divergent for
+both signs of $\beta$ and all $\mu \ge 0$) and universal divergence
+$\EE[\exp(\lambda \Iraw - \mu J)] = \infty$ for all $\lambda \neq 0$ and $\mu \ge 0$ for the
+untruncated logarithmic double integral $\Iraw$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{The problem and its stochastic-analytic context}\label{subsec:context}
+
+Let $(\Omega, \mathcal{F}, \PP)$ be a probability space supporting two independent standard planar
+Brownian motions $W = (W_1, W_2)$ and $W' = (W'_1, W'_2)$ indexed by $[0, 1]$, starting at the
+origin in $\R^2$. Throughout this paper $|z| = \sqrt{z_1^2 + z_2^2}$ denotes the Euclidean norm on
+$\R^2$, and $\log_+(x) = \max(0, \log x)$ denotes the positive part of the natural logarithm (with
+the convention $\log_+(|z|^{-1}) = 0$ at $z = 0$). Because $W$ and $W'$ are independent, the
+two-parameter integrand $(s, t) \mapsto \log_+(|W_s - W'_t|^{-1})$ is square-integrable over
+$[0, 1]^2 \times \Omega$: for every $(s, t) \in (0, 1]^2$, the difference $W_s - W'_t$ is centered
+planar Gaussian with covariance $(s + t) I_2$, and the logarithmic singularity at the origin lies
+in every $L^p$ space of the planar Gaussian law. Accordingly, the double It\^o integral
+\begin{equation}\label{eq:def-I}
+  I = \int_0^1 \int_0^1 \log_+\bigl(|W_s - W'_t|^{-1}\bigr)\,\dd W_{1,s}\,\dd W'_{1,t}
+\end{equation}
+is well defined as the $L^2(\PP)$ limit of elementary dyadic Riemann--It\^o sums and satisfies
+$\EE[I] = 0$ together with
+\[
+  \EE[I^2] = \int_0^1 \int_0^1
+    \EE\Bigl[\bigl(\log_+(|W_s - W'_t|^{-1})\bigr)^2\Bigr]\,\dd s\,\dd t
+  \in (0, \infty)
+\]
+(numerically $\EE[I^2] \approx 0.300060$). In parallel, planar Brownian trajectories intersect with
+positive probability, and the heat-kernel regularizations
+\begin{equation}\label{eq:def-J}
+  J_\varepsilon = \int_0^1 \int_0^1 p_\varepsilon(W_s - W'_t)\,\dd s\,\dd t,
+  \qquad
+  p_\varepsilon(z) = \frac{1}{2\pi\varepsilon}\exp\Bigl(-\frac{|z|^2}{2\varepsilon}\Bigr),
+\end{equation}
+converge in $L^2(\PP)$ as $\varepsilon \to 0^+$ to a nonnegative random variable $J$, the planar
+mutual intersection local time of $W$ and $W'$ on $[0, 1]^2$ \cite{GHR84,LeG92,Yor85}, with exact
+first moment
+\[
+  \EE[J] = \int_0^1 \int_0^1 \frac{\dd s\,\dd t}{2\pi(s + t)}
+  = \frac{\log 2}{\pi} \approx 0.22063560.
+\]
+
+On August 15, 2024, Isao posed the following open problem \cite{Isa24}: determine for which
+parameters $\lambda \neq 0$ and $\mu \ge 0$ the joint exponential moment
+\begin{equation}\label{eq:def-M}
+  \mathcal{M}(\lambda, \mu) = \EE\bigl[\exp(\lambda I - \mu J)\bigr]
+\end{equation}
+is finite, and for which parameters $(\lambda, \mu)$ it is infinite, where the subtraction
+$-\mu J$ serves as a candidate damping term on events where $W$ and $W'$ spend substantial time near
+one another, and both finiteness regimes and divergence regimes are sought.
+
+\begin{remark}[Kernel truncation in \cite{Isa24}]\label{rem:kernel}
+In the displayed definition of $I$ in \cite{Isa24}, the integrand is written without the subscript
+$+$ immediately before the defining clause specifying that $\log_+$ is the positive part of the
+logarithm. The truncated kernel $K_+(z, w) = \log_+(|z - w|^{-1})$ in \eqref{eq:def-I} is the
+primary object singled out by that clause, since it isolates the short-distance singularity
+$|W_s - W'_t| < 1$ and removes long-distance growth. To treat both readings completely, we also
+analyze the untruncated double stochastic integral
+\begin{equation}\label{eq:def-Iraw}
+  \Iraw = \int_0^1 \int_0^1 \log\bigl(|W_s - W'_t|^{-1}\bigr)\,\dd W_{1,s}\,\dd W'_{1,t}
+\end{equation}
+in Theorem~\ref{thm:raw} and prove that, although $\Iraw$ exists in $L^2(\PP)$, its exponential
+moment $\EE[\exp(\lambda \Iraw - \mu J)]$ equals $\infty$ for every $\lambda \neq 0$ and every
+$\mu \ge 0$ owing to unbounded negative values of $-\log|z - w|$ at large Euclidean separation.
+\end{remark}
+
+Even for a bounded kernel $|K| \le 1$, a double Brownian integral
+$\int_0^1 \int_0^1 K(W_s, W'_t)\,\dd W_{1,s}\,\dd W'_{1,t}$ exhibits quadratic-chaos tail behavior:
+in the constant case $K \equiv 1$ it reduces to $W_{1,1} W'_{1,1}$, for which
+$\EE[\exp(\lambda W_{1,1} W'_{1,1})] = (1 - \lambda^2)^{-1/2}$ is finite only when $|\lambda| < 1$
+and diverges when $|\lambda| \ge 1$ (compare general moment inequalities for stochastic integrals
+\cite{MY08,Zak67}). For $I$ and $\mathcal{M}(\lambda, \mu)$, two mechanisms interact:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Unbounded diagonal singularity and failure of direct freezing.} Conditional on the path
+  $W'$ and the second coordinate $W_2$, the variable $I$ is an adapted It\^o integral with respect
+  to $W_1$, whose exponential martingale eliminates the first-order integral at the expense of a
+  multiple of the quadratic variation
+  \[
+    \frac{\lambda^2}{2}\int_0^1
+      \Bigl(\int_0^1 \log_+\bigl(|W_s - W'_t|^{-1}\bigr)\,\dd W'_{1,t}\Bigr)^2\,\dd s.
+  \]
+  Conditional on $W$ as well, the inner integral over $t$ has conditional variance
+  $\int_0^1 (\log_+(|W_s - W'_t|^{-1}))^2\,\dd t$, which is unbounded when $W$ and $W'$ approach
+  each other, while $\sup_{x \in \R} \log_+((x^2 + y^2)^{-1/2}) = \log_+(|y|^{-1})$ blows up along
+  horizontal collisions $y = 0$. In classical planar Brownian theory, intersection local times have
+  critical exponential integrability \cite{BC04,Che04,LeG92,LeG94}, and singular functionals such as
+  L\'evy's stochastic area and windings \cite{Yor80}, the Amperean area of a planar Brownian loop
+  \cite{Wer94}, and derivatives of intersection local time \cite{DMW25} exhibit sharp transitions
+  between small-coupling finiteness and large-coupling explosion.
+\item \emph{Off-diagonal quadratic resonance insensitive to $J$.} While $-\mu J$ penalizes exact
+  collisions $W_s = W'_t$, the kernel $\log_+(|z - w|^{-1})$ is strictly positive across the entire
+  punctured open unit disk $0 < |z - w| < 1$. When $W$ and $W'$ wind $N \gg 1$ times around two
+  disjoint simple closed curves $\gamma_{\inn}$ and $\gamma_{\outt}$ of small diameter at fixed
+  positive mutual distance, $I$ grows like $N^2$ times a deterministic logarithmic double contour
+  integral and the Cameron--Martin action scales as $N^2$ times half the combined kinetic energy of
+  $\gamma_{\inn}$ and $\gamma_{\outt}$, while separation after an arbitrarily brief initial bridge
+  $[0, \tau]$ keeps $J \le \eta$ with positive probability independent of $N$.
+\end{enumerate}
+
+\subsection{Relation to prior work}\label{subsec:prior}
+
+The closest work in the literature is the December 2024 preprint of Sauzedde \cite{Sau24}, which
+constructs the renormalized mutual Amperean area of planar Brownian motions and loops for a
+Symanzik representation of the two-dimensional abelian Yang--Mills--Higgs field:
+
+\begin{itemize}[leftmargin=1.8em]
+\item In \cite[Sec.~3, Thms.~3.2 and~3.4]{Sau24}, Sauzedde studies the loop-completed mutual
+  Amperean functional $\mathcal{B}_{W,W'} = \mathcal{B}_{W,W'}^{\Ito} - \frac{1}{4} I_{W,W'}$ built
+  from a planar Green kernel $G(z - w) \sim -(2\pi)^{-1}\log|z - w|$ integrated against the full
+  Euclidean dot product
+  $\dd W_s \cdot \dd W'_t = \dd W_{1,s}\,\dd W'_{1,t} + \dd W_{2,s}\,\dd W'_{2,t}$. For closed
+  loops $\ell, \ell'$, Stokes's theorem relates $\mathcal{B}_{\ell,\ell'}$ to an overlap-winding
+  integral up to the $-\frac{1}{4} I_{\ell,\ell'}$ renormalization, giving finiteness of
+  $\EE[\exp(\beta \mathcal{B}_{\ell,\ell'})]$ for $\beta < 0$ in the closed-loop case, whereas for
+  open bridges and free paths \cite[Sec.~1, p.~2]{Sau24} notes that the existence of arbitrarily
+  large negative exponential moments remains open.
+\item In \cite[Sec.~8, Lem.~8.4, Cor.~8.5, Lem.~8.6, and Thm.~8.7]{Sau24}, Sauzedde establishes
+  small-coupling exponential integrability of $\mathcal{B}_{W,W'}^{\Ito}$ for
+  $|\beta| < \pi/(6\sqrt{2})$ (corresponding in the unnormalized $\log(|z|^{-1})$ scale to
+  $|\lambda| < 1/(12\sqrt{2}) \approx 0.05892557$) and of
+  $\mathcal{B}_{W,W'} = \mathcal{B}_{W,W'}^{\Ito} - \frac{1}{4} I_{W,W'}$ for
+  $|\beta| < 8\pi/(48\sqrt{2} + \pi)$, by integrating the Green kernel in one spatial variable,
+  applying It\^o's formula to rewrite the inner integral in terms of boundary, conjugate-coordinate,
+  and one-dimensional occupation terms, and bounding high polynomial moments.
+\item On the other hand, \cite{Sau24} does not establish divergence of exponential moments at large
+  coupling, does not prove that $-\mu J$ (or $-\Phi(J)$) fails to restore exponential integrability
+  at large $|\lambda|$ or large $|\beta|$ of either sign, and does not treat the free-endpoint
+  single-component truncated integral $I$ in \eqref{eq:def-I}, its directional critical curves
+  $\mu \mapsto \lambda_\pm(\mu)$, or the universal divergence of the untruncated free-endpoint
+  integral $\Iraw$ in \eqref{eq:def-Iraw}.
+\end{itemize}
+
+Our small-$|\lambda|$ proof in Section~\ref{sec:small} builds on the one-variable harmonic-conjugate
+It\^o decomposition strategy of \cite[Sec.~8]{Sau24}, adapted to the compactly supported truncated
+kernel $\log_+(|z|^{-1})$ and combined directly with exponential martingale and conditional Gaussian
+moment-generating-function bounds rather than polynomial moment expansions. For the smoothed
+primitive $K_{\varepsilon,\delta}(x, y)$ of $\log_+((x^2 + y^2 + \varepsilon^2)^{-1/2})$, we prove
+the uniform bounds $|K_{\varepsilon,\delta}| \le 1$, $|\partial_y K_{\varepsilon,\delta}| \le \pi/2$,
+and $|\Delta K_{\varepsilon,\delta}(x, y)| \le \psi_{\varepsilon,\delta}(y)$ with exact $L^1$ mass
+$\int_{\R} \psi_{\varepsilon,\delta}(y)\,\dd y = 2\pi$ (comprising mass $\pi$ from the regularized
+Laplacian of $-\frac{1}{2}\log(x^2 + y^2 + \varepsilon^2)$ and mass $\pi$ from the unit-circle
+truncation ridge). Coupled with a sharp Dirichlet--Beta bound on even moments of Brownian occupation
+functionals, this proves finiteness for all $|\lambda| < 1/(3\pi) \approx 0.10610330$ at $\mu = 0$
+(exceeding $1/(12\sqrt{2}) \approx 0.05892557$ by a factor of $4\sqrt{2}/\pi \approx 1.800633$) and
+for all $|\beta| < 1/3$ on the truncated mutual Amperean It\^o integral.
+
+Our large-$|\lambda|$ divergence proof in Section~\ref{sec:large} introduces a separated two-scale
+Cameron--Martin loop construction. For the anisotropic single-coordinate pairing
+$\dd W_{1,s}\,\dd W'_{1,t}$, concentric circles produce divergence for $|\lambda| > 4$. Breaking
+rotational symmetry by passing to closely nested confocal Joukowsky ellipses of semi-axes $(a, b)$
+with aspect ratio $q = b/a \in (0, 1)$, evaluating the exact logarithmic double contour integral as
+$2\pi^2 a^2 q/(1 + q)$ via the Fourier series of
+$\log|\cosh(r + \ii\theta) - \cosh(r' + \ii\varphi)|$, and reparametrizing both ellipses at constant
+Euclidean speed reduces the threshold from $4$ first to
+$\inf_{q \in (0, 1)} (1 + q)(1 + q^2)/q \approx 3.61071861$ (already $65/18 \approx 3.61111111$ at
+$q = 2/3$) and then to $\Lell \approx 3.52111319 < 71/20 = 3.55$ (minimized near
+$q_* \approx 0.59414378$, and equal to $3.52126330 < 71/20$ at $q = 3/5$). Implementing the shifts
+on a finite dyadic Haar subspace of Wiener space together with a short initial separation bridge on
+$[0, \tau]$ whose shifted heat-kernel expectation is at most $\tau$ forces $J \le \eta$
+simultaneously with quadratic growth of $\lambda I$, yielding
+$\EE[\exp(\lambda I)\,\ind_{\{J \le \eta\}}] = \infty$ whenever $|\lambda| > \Lell$ and $\eta > 0$.
+Applying the same method to concentric circles with parallel or opposite orientations yields
+$\EE[\exp(\beta \Idot)\,\ind_{\{J \le \eta\}}] = \infty$ for all $|\beta| > 4\pi$, including all
+$\beta < -4\pi$, where $\EE[\exp(\beta(\Idot - \frac{1}{4} J))] = \infty$ follows immediately.
+
+\subsection{Statements of main theorems}\label{subsec:results}
+
+A pair of processes $W, W' : \R \times \Omega \to \R^2$ on a probability space
+$(\Omega, \mathcal{F}, \PP)$ forms \emph{independent standard planar Brownian motions on $[0, 1]$}
+if the four coordinate processes $W_1, W_2, W'_1, W'_2$ are mutually independent and each coordinate
+$B$ has measurable marginals, pathwise continuous trajectories on $[0, 1]$, almost sure initial
+value $B_0 = 0$, Gaussian increments $B_t - B_s \sim \mathcal{N}(0, t - s)$ for
+$0 \le s \le t \le 1$, and mutually independent increments across adjacent subintervals of $[0, 1]$.
+For any kernel $K : \R^2 \times \R^2 \to \R$ and any integer $n \ge 0$, define the mesh-$2^{-n}$
+dyadic Riemann--It\^o sum
+\begin{equation}\label{eq:dyadic-sum}
+  S_n^K(W, W') = \sum_{j = 0}^{2^n - 1} \sum_{k = 0}^{2^n - 1}
+    K\bigl(W_{j 2^{-n}}, W'_{k 2^{-n}}\bigr)
+    \bigl(W_{1,(j + 1)2^{-n}} - W_{1,j 2^{-n}}\bigr)
+    \bigl(W'_{1,(k + 1)2^{-n}} - W'_{1,k 2^{-n}}\bigr),
+\end{equation}
+and let $S_n^{K,(2)}(W, W')$ denote the analogous sum with $W_2, W'_2$ in place of $W_1, W'_1$.
+A variable $I \in L^2(\PP)$ represents the truncated logarithmic double integral in
+\eqref{eq:def-I} when $\lim_{n \to \infty} \EE[(S_n^{K_+}(W, W') - I)^2] = 0$, where
+$K_+(z, w) = \max(0, -\log|z - w|)$; similarly, $J \in L^2(\PP)$ represents the planar mutual
+intersection local time if $J \ge 0$ almost surely and
+$\lim_{\varepsilon \to 0^+} \EE[(J_\varepsilon - J)^2] = 0$ with $J_\varepsilon$ as in
+\eqref{eq:def-J}.
+
+\begin{theorem}[Canonical construction, well-posedness, exact moments, and invariance]\label{thm:wellposed}
+There exists a probability measure $\Pcan$ on the countable product space
+$\Ocan = \{0, 1, 2, 3\} \times \N \to \R$ supporting independent standard planar Brownian motions
+$(\Wcan, \Wpcan)$ on $[0, 1]$. Moreover, for every probability space $(\Omega, \mathcal{F}, \PP)$
+supporting independent standard planar Brownian motions $(W, W')$ on $[0, 1]$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The truncated logarithmic double integral $I$ exists in $L^2(\PP)$, is unique up to
+  $\PP$-null sets, and satisfies $\EE[I] = 0$ and
+  \[
+    0 < \EE[I^2] = \int_0^1 \int_0^1
+      \EE\Bigl[\bigl(\log_+(|W_s - W'_t|^{-1})\bigr)^2\Bigr]\,\dd s\,\dd t < \infty.
+  \]
+  Furthermore, for each $\varepsilon \in (0, 1/2)$, the smoothly regularized double It\^o integral
+  $I_\varepsilon$ with kernel
+  $K_{+,\varepsilon}(z, w) = \max(0, -\log\sqrt{|z - w|^2 + \varepsilon^2})$ exists in $L^2(\PP)$
+  and obeys $\lim_{\varepsilon \to 0^+} \EE[(I_\varepsilon - I)^2] = 0$.
+\item The planar mutual intersection local time $J$ exists in $L^2(\PP)$, is unique up to
+  $\PP$-null sets, is almost surely nonnegative, and satisfies $\EE[J] = (\log 2)/\pi$.
+\item The joint distribution of $(I, J)$ on $\R^2$, and hence every joint exponential moment
+  $\mathcal{M}(\lambda, \mu) = \EE[\exp(\lambda I - \mu J)] \in [0, \infty]$, is identical across
+  all realizations $(\Omega, \mathcal{F}, \PP, W, W', I, J)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Small-coupling exponential integrability and exponential tail]\label{thm:small}
+Let $(W, W')$ be independent standard planar Brownian motions on $[0, 1]$ under $\PP$, with double
+integral $I$ and mutual intersection local time $J$. For every $\lambda \in \R$ with
+$|\lambda| < 1/(3\pi)$ and every $\mu \ge 0$, putting
+$\delta = (1 - 3\pi|\lambda|)/2 \in (0, 1/2]$,
+\begin{equation}\label{eq:small-bound}
+  \EE\bigl[\exp(\lambda I - \mu J)\bigr]
+  \le \EE\bigl[\exp(\lambda I)\bigr]
+  \le B(\lambda)
+  := \exp\Bigl(\frac{4\lambda^2}{\delta}\Bigr)
+      \Bigl(1 - \frac{9\pi^2\lambda^2}{1 - \delta}\Bigr)^{-1/4}
+  < \infty,
+\end{equation}
+so $\exp(\lambda I - \mu J)$ is integrable. In particular, at $|\lambda| = 1/(4\pi)$ one has
+$B(\pm 1/(4\pi)) \le 2$ (numerically $1.58414879$), yielding for every $u \ge 0$ the tail bound
+\begin{equation}\label{eq:tail-bound}
+  \PP\bigl(|I| \ge u\bigr) \le 4\exp\Bigl(-\frac{u}{4\pi}\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Large-coupling divergence and non-rescue by intersection local time]\label{thm:large}
+Define the confocal-ellipse energy-to-kernel ratio and variational threshold
+\begin{equation}\label{eq:def-Lell}
+  \mathcal{R}(q) = \frac{1 + q}{2\pi^2 q}
+    \Bigl(\int_0^{2\pi} \sqrt{\sin^2\theta + q^2\cos^2\theta}\,\dd\theta\Bigr)^2,
+  \qquad
+  \Lell = \inf_{q \in (0, 1)} \mathcal{R}(q).
+\end{equation}
+Then $1/(3\pi) \le \Lell < 71/20 = 3.55$ (numerically $\Lell \approx 3.52111319$). For every
+realization $(W, W', I, J)$ under $\PP$ and every $\lambda \in \R$ with $|\lambda| > \Lell$ (in
+particular whenever $|\lambda| \ge 71/20$):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $\eta > 0$, $\EE[\exp(\lambda I)\,\ind_{\{J \le \eta\}}] = \infty$.
+\item For every $\eta > 0$, every $M \in \R$, and every function $\Phi : \R \to \R$ satisfying
+  $\Phi(y) \le M$ for all $y \in [0, \eta]$, $\EE[\exp(\lambda I - \Phi(J))] = \infty$.
+\item For every $\mu \ge 0$, $\EE[\exp(\lambda I - \mu J)] = \infty$.
+\end{enumerate}
+\end{theorem}
+
+Theorems~\ref{thm:wellposed}, \ref{thm:small}, and~\ref{thm:large} settle the open problem of
+\cite{Isa24} in both regimes: with the explicit constants $\lambda_0 = 1/(3\pi) > 0$ and
+$\lambda_1 = \Lell \in [\lambda_0, 71/20)$, one has $\EE[\exp(\lambda I - \mu J)] < \infty$ whenever
+$0 < |\lambda| < \lambda_0$ and $\mu \ge 0$, and $\EE[\exp(\lambda I - \mu J)] = \infty$ whenever
+$|\lambda| > \lambda_1$ and $\mu \ge 0$. They also yield sharp directional critical curves across
+all $\mu \ge 0$.
+
+\begin{theorem}[Directional critical threshold curves]\label{thm:crit}
+For every realization $(W, W', I, J)$ under $\PP$ and every $\mu \in \R$, define
+\begin{equation}\label{eq:def-crit}
+  \lambda_+(\mu) = \sup\bigl\{r \ge 0 : \EE[\exp(r I - \mu J)] < \infty\bigr\},
+  \qquad
+  \lambda_-(\mu) = \sup\bigl\{r \ge 0 : \EE[\exp(-r I - \mu J)] < \infty\bigr\}.
+\end{equation}
+Then $\lambda_+$ and $\lambda_-$ are independent of the realization, are nondecreasing on
+$[0, \infty)$, and satisfy for every $\mu \ge 0$
+\begin{equation}\label{eq:crit-sandwich}
+  \frac{1}{3\pi} \le \lambda_-(\mu) \le \Lell < \frac{71}{20},
+  \qquad
+  \frac{1}{3\pi} \le \lambda_+(\mu) \le \Lell < \frac{71}{20},
+\end{equation}
+with $\EE[\exp(\lambda I - \mu J)] < \infty$ for all
+$\lambda \in (-\lambda_-(\mu), \lambda_+(\mu))$ and $\EE[\exp(\lambda I - \mu J)] = \infty$ for all
+$\lambda \in (-\infty, -\lambda_-(\mu)) \cup (\lambda_+(\mu), \infty)$.
+\end{theorem}
+
+\begin{remark}[Directional asymmetry]\label{rem:asym}
+Unlike $W_{1,1} W'_{1,1}$, the law of $I$ is not manifestly symmetric under $I \mapsto -I$:
+simultaneously reflecting $(W_1, W'_1) \mapsto (-W_1, -W'_1)$ preserves $|W_s - W'_t|$ and leaves
+$(-\dd W_{1,s})(-\dd W'_{1,t}) = \dd W_{1,s}\,\dd W'_{1,t}$ unchanged, whereas reflecting
+$W_1 \mapsto -W_1$ alone alters the distance $|W_s - W'_t|$. Positively aligned horizontal
+increments tend to maintain smaller separation $|W_s - W'_t|$ than antiparallel increments. Neither
+Theorem~\ref{thm:small} nor Theorem~\ref{thm:large} assumes distributional symmetry of $I$:
+Theorem~\ref{thm:small} treats both signs of $\lambda$ uniformly, and Theorem~\ref{thm:large}
+handles $\lambda < -\Lell$ by reversing the orientation of the outer confocal ellipse while keeping
+the inner ellipse fixed, which negates $\dd\gamma_{\outt,1}$ without altering pairwise distances or
+kinetic energy, while Theorem~\ref{thm:crit} tracks $\lambda_+(\mu)$ and $\lambda_-(\mu)$ separately.
+\end{remark}
+
+We next state our two companion theorems, covering the rotationally invariant truncated mutual
+Amperean It\^o integral (addressing the free-path negative exponential moment behavior highlighted
+in \cite[Sec.~1, p.~2]{Sau24}) and the untruncated double integral \eqref{eq:def-Iraw}.
+
+\begin{theorem}[Two-sided transition for the truncated mutual Amperean It\^o integral]\label{thm:ampere}
+For every realization $(W, W')$ under $\PP$ with mutual intersection local time $J$, the truncated
+planar dot-product double It\^o integral
+\begin{equation}\label{eq:def-Idot}
+  \Idot = \frac{1}{2\pi}\int_0^1 \int_0^1 \log_+\bigl(|W_s - W'_t|^{-1}\bigr)
+    \bigl(\dd W_{1,s}\,\dd W'_{1,t} + \dd W_{2,s}\,\dd W'_{2,t}\bigr)
+\end{equation}
+exists in $L^2(\PP)$ as the limit of $(2\pi)^{-1}(S_n^{K_+}(W, W') + S_n^{K_+,(2)}(W, W'))$,
+satisfies $\EE[\exp(\beta \Idot - \mu J)] \le B(\beta/\pi) < \infty$ whenever $|\beta| < 1/3$ and
+$\mu \ge 0$, and satisfies for every $\beta \in \R$ with $|\beta| > 4\pi$ (both $\beta > 4\pi$ and
+$\beta < -4\pi$)
+\begin{equation}\label{eq:Idot-div}
+  \EE\bigl[\exp(\beta \Idot)\,\ind_{\{J \le \eta\}}\bigr] = \infty
+  \quad (\forall\,\eta > 0),
+  \qquad
+  \EE\bigl[\exp(\beta \Idot - \mu J)\bigr] = \infty
+  \quad (\forall\,\mu \ge 0).
+\end{equation}
+In particular, for every $\beta < -4\pi$, taking $\mu = -\beta/4 > \pi > 0$ yields
+$\EE[\exp(\beta(\Idot - \frac{1}{4} J))] = \infty$.
+\end{theorem}
+
+\begin{theorem}[Universal divergence for the untruncated logarithmic double integral]\label{thm:raw}
+For every realization $(W, W')$ under $\PP$ with mutual intersection local time $J$, the untruncated
+logarithmic double integral $\Iraw$ in \eqref{eq:def-Iraw} exists in $L^2(\PP)$ as the limit of
+$S_n^{\Kraw}(W, W')$ with $\Kraw(z, w) = -\log|z - w|$, and for every $\lambda \neq 0$,
+\begin{equation}\label{eq:Iraw-div}
+  \EE\bigl[\exp(\lambda \Iraw)\,\ind_{\{J \le \eta\}}\bigr] = \infty
+  \quad (\forall\,\eta > 0),
+  \qquad
+  \EE\bigl[\exp(\lambda \Iraw - \mu J)\bigr] = \infty
+  \quad (\forall\,\mu \ge 0).
+\end{equation}
+\end{theorem}
+
+Table~\ref{tab:regimes} summarizes the quantitative thresholds and certified bounds proved across
+Theorems~\ref{thm:wellposed}--\ref{thm:raw}.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative thresholds and representative bounds across
+Theorems~\ref{thm:wellposed}--\ref{thm:raw}.}\label{tab:regimes}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Certified regime or formula & Numerical value \\
+\midrule
+Mean intersection local time $\EE[J]$ & $(\log 2)/\pi$ & $0.22063560$ \\
+Finiteness threshold $\lambda_0$ for $I$ & $|\lambda| < 1/(3\pi)$, all $\mu \ge 0$ & $0.10610330$ \\
+Majorant $B(\lambda)$ at $|\lambda| = 0.05$ & \eqref{eq:small-bound} with $\delta = (1 - 0.15\pi)/2$ & $1.13617121$ \\
+Majorant $B(\lambda)$ at $|\lambda| = 1/(12\sqrt{2})$ & \eqref{eq:small-bound} at $0.05892557$ & $1.20775685$ \\
+Majorant $B(\lambda)$ at $|\lambda| = 1/(4\pi)$ & \eqref{eq:small-bound} with $\delta = 1/8$, $\le 2$ & $1.58414879$ \\
+Tail bound for $\PP(|I| \ge u)$ & $4\exp(-u/(4\pi))$, all $u \ge 0$ & $1/(4\pi) = 0.07957747$ \\
+Circle divergence ratio $\lim_{q \to 1^-} \mathcal{R}(q)$ & $4$ & $4.00000000$ \\
+Confocal-ellipse ratio $\mathcal{R}(3/5)$ & \eqref{eq:def-Lell} at $q = 3/5$, $< 71/20$ & $3.52126330$ \\
+Variational threshold $\Lell$ & $\inf_{q \in (0, 1)} \mathcal{R}(q)$ ($q_* \approx 0.59414378$) & $3.52111319$ \\
+Rational divergence threshold for $I$ & $|\lambda| \ge 71/20$, all $\mu \ge 0$ & $3.55000000$ \\
+Transition bounds for $\Idot$ & $|\beta| < 1/3$ finite; $|\beta| > 4\pi$ infinite & $0.33333333$ / $12.56637061$ \\
+Untruncated integral $\Iraw$ & infinite for all $\lambda \neq 0$, $\mu \ge 0$ & $\lambda_\pm^{\mathrm{raw}}(\mu) = 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization of the paper}\label{subsec:org}
+
+Section~\ref{sec:det} establishes the deterministic analytic ingredients: the doubly smoothed
+harmonic-conjugate primitive $K_{\varepsilon,\delta}$ and the Dirichlet--Beta Brownian occupation
+inequality (Section~\ref{subsec:harmonic}), followed by the exact confocal-ellipse logarithmic
+contour integral, arc-length reparametrization, and rational upper bound $\Lell < 71/20$
+(Section~\ref{subsec:ellipses}). Section~\ref{sec:wiener} constructs the canonical Wiener space
+$(\Ocan, \Pcan, \Wcan, \Wpcan)$ via the L\'evy--Ciesielski Haar--Schauder expansion, proves
+small-ball positivity and the exact finite-level Cameron--Martin translation identity, and derives
+the $L^2$ existence, exact moments, joint-law invariance, and shifted $L^2$ bounds for $I$,
+$I_\varepsilon$, $\Iraw$, $\Idot$, and $J$. Section~\ref{sec:small} proves the small-coupling
+finiteness theorems (Theorem~\ref{thm:small} and the finiteness half of Theorem~\ref{thm:ampere}).
+Section~\ref{sec:large} proves the separated two-scale Cameron--Martin divergence theorems
+(Theorems~\ref{thm:large}, \ref{thm:crit}, and~\ref{thm:raw}, together with the divergence half of
+Theorem~\ref{thm:ampere}). Section~\ref{sec:formal} summarizes the machine-checked formalization in
+\texttt{Mathoverflow476975.lean}.
+
+\section{Deterministic Harmonic-Conjugate and Confocal-Ellipse Analysis}\label{sec:det}
+
+\subsection{Regularized harmonic-conjugate primitive and occupation bound}\label{subsec:harmonic}
+
+For $\varepsilon \in (0, 1/2)$, consider the radially regularized truncated kernel
+\begin{equation}\label{eq:def-keps}
+  k_\varepsilon(x, y) = \max\Bigl(0, -\frac{1}{2}\log\bigl(x^2 + y^2 + \varepsilon^2\bigr)\Bigr),
+  \qquad (x, y) \in \R^2.
+\end{equation}
+The function $k_\varepsilon$ is nonnegative, vanishes whenever $x^2 + y^2 \ge 1 - \varepsilon^2$,
+and is smooth outside the circle $x^2 + y^2 = 1 - \varepsilon^2$, across which its gradient has a
+bounded jump. To apply Taylor's theorem directly up to third order without distributional boundary
+terms, we smooth $r \mapsto \max(0, r)$ at a second scale $\delta \in (0, 1/8)$ via the compactly
+supported convolution
+\begin{equation}\label{eq:def-phidelta}
+  \phi_\delta(r) = \int_0^1 \max(0, r - \delta s)\,\rho(s)\,\dd s,
+\end{equation}
+where $\rho \in C_c^\infty((0, 1))$ is nonnegative with $\int_0^1 \rho(s)\,\dd s = 1$. Then
+$\phi_\delta \in C^\infty(\R)$ satisfies, for all $r \in \R$:
+\begin{itemize}[leftmargin=1.8em]
+\item $0 \le \phi_\delta(r) \le \max(0, r)$ and $0 \le \max(0, r) - \phi_\delta(r) \le \delta$;
+\item $0 \le \phi'_\delta(r) = \int_0^1 \ind_{\{r > \delta s\}}\,\rho(s)\,\dd s \le 1$, with
+  $\phi'_\delta(r) = 0$ for $r \le 0$ and $\phi'_\delta(r) = 1$ for $r \ge \delta$;
+\item $\phi''_\delta(r) = \delta^{-1}\rho(r/\delta) \ge 0$, supported in $[0, \delta]$, with
+  $\int_{\R} \phi''_\delta(r)\,\dd r = 1$.
+\end{itemize}
+
+Writing $\ell_\varepsilon(x, y) = -\frac{1}{2}\log(x^2 + y^2 + \varepsilon^2)$, define the smoothed
+kernel $\widetilde{k}_{\varepsilon,\delta}(x, y) = \phi_\delta(\ell_\varepsilon(x, y))$ and its
+horizontal primitive
+\begin{equation}\label{eq:def-Kepsdelta}
+  K_{\varepsilon,\delta}(x, y)
+  = \int_0^x \widetilde{k}_{\varepsilon,\delta}(u, y)\,\dd u
+  = \int_0^1 K_{\varepsilon; e^{-\delta s}}(x, y)\,\rho(s)\,\dd s,
+\end{equation}
+where $K_{\varepsilon; R}(x, y)
+= \int_0^x \max(0, \log R - \frac{1}{2}\log(u^2 + y^2 + \varepsilon^2))\,\dd u$ for each cutoff
+radius $R \in (0, 1]$.
+
+\begin{lemma}[Sharp uniform and $L^1$ estimates for $K_{\varepsilon,\delta}$]\label{lem:primitive}
+For every $\varepsilon \in (0, 1/2)$ and $\delta \in (0, 1/8)$, the function
+$K_{\varepsilon,\delta}$ belongs to $C^3(\R^2)$ with bounded partial derivatives up to order $3$,
+and there exists a bounded continuous integrable function
+$\psi_{\varepsilon,\delta} : \R \to [0, \infty)$ such that for all $z = (x, y) \in \R^2$ and
+$h = (h_1, h_2) \in \R^2$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $|K_{\varepsilon,\delta}(x, y)| \le 1$;
+\item $\partial_x K_{\varepsilon,\delta}(x, y) = \widetilde{k}_{\varepsilon,\delta}(x, y)$ and
+  $|\widetilde{k}_{\varepsilon,\delta}(x, y) - k_\varepsilon(x, y)| \le \delta \le 2\delta/\varepsilon$;
+\item $|\partial_y K_{\varepsilon,\delta}(x, y)| \le \pi/2$;
+\item $|\partial_{xx} K_{\varepsilon,\delta}(x, y) + \partial_{yy} K_{\varepsilon,\delta}(x, y)|
+  \le \psi_{\varepsilon,\delta}(y)$, with exact $L^1$ integral
+  \begin{equation}\label{eq:psi-L1}
+    \int_{-\infty}^\infty \psi_{\varepsilon,\delta}(y)\,\dd y = 2\pi;
+  \end{equation}
+\item there exists $M = M(\varepsilon, \delta) \ge 0$ globally bounding
+  $|\partial_x K_{\varepsilon,\delta}|$, $|\partial_{xx} K_{\varepsilon,\delta}|$,
+  $|\partial_{xy} K_{\varepsilon,\delta}|$, and $|\partial_{yy} K_{\varepsilon,\delta}|$, as well as
+  the second-order Taylor remainder:
+  \begin{equation}\label{eq:taylor-K}
+    \begin{aligned}
+      \Bigl|-K_{\varepsilon,\delta}(z - h) + K_{\varepsilon,\delta}(z)
+        &- \bigl(\partial_x K_{\varepsilon,\delta}(z)\,h_1
+          + \partial_y K_{\varepsilon,\delta}(z)\,h_2\bigr) \\
+        &+ \tfrac{1}{2}\bigl(\partial_{xx} K_{\varepsilon,\delta}(z)\,h_1^2
+          + 2\,\partial_{xy} K_{\varepsilon,\delta}(z)\,h_1 h_2
+          + \partial_{yy} K_{\varepsilon,\delta}(z)\,h_2^2\bigr)\Bigr| \\
+      &\le M\bigl(|h_1|^3 + |h_2|^3\bigr).
+    \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Smoothness is immediate from $\ell_\varepsilon \in C^\infty(\R^2)$ and
+$\phi_\delta \in C^\infty(\R)$. Because $\widetilde{k}_{\varepsilon,\delta}(u, y) = 0$ whenever
+$u^2 + y^2 + \varepsilon^2 \ge 1$, every partial derivative of $\widetilde{k}_{\varepsilon,\delta}$
+is compactly supported in the closed unit disk, while $K_{\varepsilon,\delta}(x, y)$ is independent
+of $x$ on $[1, \infty)$ and on $(-\infty, -1]$ and vanishes for $|y| \ge 1$. Hence all partial
+derivatives of $K_{\varepsilon,\delta}$ up to order $3$ are globally bounded, and third-order Taylor
+expansion of $t \mapsto K_{\varepsilon,\delta}(z - t h)$ yields~(5).
+
+For~(1), since $0 \le \widetilde{k}_{\varepsilon,\delta}(u, y) \le \max(0, -\log|u|)$ for
+$u \neq 0$ and $K_{\varepsilon,\delta}(-x, y) = -K_{\varepsilon,\delta}(x, y)$, we obtain for
+$x \ge 0$ that
+\[
+  0 \le K_{\varepsilon,\delta}(x, y)
+  \le \int_0^1 (-\log u)\,\dd u
+  = \bigl[u - u\log u\bigr]_{0^+}^1 = 1.
+\]
+Item~(2) follows from the fundamental theorem of calculus and
+$|\phi_\delta(r) - \max(0, r)| \le \delta \le 2\delta/\varepsilon$ for $\varepsilon \in (0, 1/2)$.
+
+For~(3), differentiating \eqref{eq:def-Kepsdelta} under the integral sign gives
+\[
+  \partial_y K_{\varepsilon,\delta}(x, y)
+  = -y \int_0^x \frac{\phi'_\delta(\ell_\varepsilon(u, y))}{u^2 + y^2 + \varepsilon^2}\,\dd u.
+\]
+Since $0 \le \phi'_\delta \le 1$, assuming $x \ge 0$ by oddness in $x$ and substituting
+$u = t\sqrt{y^2 + \varepsilon^2}$ gives
+\[
+  \bigl|\partial_y K_{\varepsilon,\delta}(x, y)\bigr|
+  \le |y| \int_0^\infty \frac{\dd u}{u^2 + y^2 + \varepsilon^2}
+  = \frac{|y|}{\sqrt{y^2 + \varepsilon^2}} \cdot \frac{\pi}{2}
+  \le \frac{\pi}{2}.
+\]
+
+For~(4), observe that
+\[
+  \partial_{uu}\ell_\varepsilon(u, y)
+    = \frac{u^2 - y^2 - \varepsilon^2}{(u^2 + y^2 + \varepsilon^2)^2},
+  \qquad
+  \partial_{yy}\ell_\varepsilon(u, y)
+    = \frac{y^2 - u^2 - \varepsilon^2}{(u^2 + y^2 + \varepsilon^2)^2},
+\]
+so $\Delta \ell_\varepsilon(u, y) = -2\varepsilon^2/(u^2 + y^2 + \varepsilon^2)^2$ and
+$|\nabla \ell_\varepsilon(u, y)|^2 = (u^2 + y^2)/(u^2 + y^2 + \varepsilon^2)^2$. By the chain rule,
+\begin{equation}\label{eq:lap-ktilde}
+  \begin{aligned}
+    \Delta \widetilde{k}_{\varepsilon,\delta}(u, y)
+    &= \phi'_\delta(\ell_\varepsilon(u, y))\,\Delta \ell_\varepsilon(u, y)
+       + \phi''_\delta(\ell_\varepsilon(u, y))\,\bigl|\nabla \ell_\varepsilon(u, y)\bigr|^2 \\
+    &= -\frac{2\varepsilon^2\,\phi'_\delta(\ell_\varepsilon(u, y))}{(u^2 + y^2 + \varepsilon^2)^2}
+       + \frac{(u^2 + y^2)\,\phi''_\delta(\ell_\varepsilon(u, y))}{(u^2 + y^2 + \varepsilon^2)^2},
+  \end{aligned}
+\end{equation}
+and integrating \eqref{eq:lap-ktilde} in $u$ from $0$ to $x$ yields
+\begin{equation}\label{eq:lap-K}
+  \Delta K_{\varepsilon,\delta}(x, y)
+  = -2\varepsilon^2 \int_0^x
+      \frac{\phi'_\delta(\ell_\varepsilon(u, y))}{(u^2 + y^2 + \varepsilon^2)^2}\,\dd u
+    + \int_0^x
+      \frac{(u^2 + y^2)\,\phi''_\delta(\ell_\varepsilon(u, y))}{(u^2 + y^2 + \varepsilon^2)^2}\,\dd u.
+\end{equation}
+Using $0 \le \phi'_\delta \le 1$, $\phi''_\delta \ge 0$, and
+$u^2 + y^2 \le u^2 + y^2 + \varepsilon^2$ in \eqref{eq:lap-K}, we obtain for all $(x, y) \in \R^2$
+\begin{equation}\label{eq:lap-K-le}
+  \bigl|\Delta K_{\varepsilon,\delta}(x, y)\bigr|
+  \le \psi_{\varepsilon,\delta}^{(1)}(y) + \psi_{\varepsilon,\delta}^{(2)}(y),
+\end{equation}
+where
+\begin{equation}\label{eq:def-psi12}
+  \psi_{\varepsilon,\delta}^{(1)}(y)
+  = 2\varepsilon^2 \int_0^\infty \frac{\dd u}{(u^2 + y^2 + \varepsilon^2)^2}
+  = \frac{\pi\varepsilon^2}{2(y^2 + \varepsilon^2)^{3/2}},
+  \qquad
+  \psi_{\varepsilon,\delta}^{(2)}(y)
+  = \int_0^\infty \frac{\phi''_\delta(\ell_\varepsilon(u, y))}{u^2 + y^2 + \varepsilon^2}\,\dd u.
+\end{equation}
+Since $\phi''_\delta$ is continuous and bounded and vanishes whenever $\ell_\varepsilon(u, y) \le 0$
+(in particular for $u \ge 1$), and since $u^2 + y^2 + \varepsilon^2 \ge \varepsilon^2 > 0$, both
+$\psi_{\varepsilon,\delta}^{(1)}$ and $\psi_{\varepsilon,\delta}^{(2)}$ are nonnegative, continuous,
+and bounded on $\R$. Moreover, substituting $y = \varepsilon\tan\theta$ gives
+\begin{equation}\label{eq:int-psi1}
+  \int_{-\infty}^\infty \psi_{\varepsilon,\delta}^{(1)}(y)\,\dd y
+  = \frac{\pi}{2}\int_{-\infty}^\infty \frac{\varepsilon^2}{(y^2 + \varepsilon^2)^{3/2}}\,\dd y
+  = \frac{\pi}{2}\Bigl[\frac{y}{\sqrt{y^2 + \varepsilon^2}}\Bigr]_{-\infty}^\infty
+  = \pi,
+\end{equation}
+while Tonelli's theorem, polar coordinates $(u, y) = (r\cos\theta, r\sin\theta)$ on the open right
+half-plane $\{u > 0\}$ ($\theta \in (-\pi/2, \pi/2)$), and the substitution
+$v = -\frac{1}{2}\log(r^2 + \varepsilon^2)$ give
+\begin{equation}\label{eq:int-psi2}
+  \begin{aligned}
+    \int_{-\infty}^\infty \psi_{\varepsilon,\delta}^{(2)}(y)\,\dd y
+    &= \int_0^\infty \int_{-\infty}^\infty
+       \frac{\phi''_\delta\bigl(-\frac{1}{2}\log(u^2 + y^2 + \varepsilon^2)\bigr)}
+            {u^2 + y^2 + \varepsilon^2}\,\dd y\,\dd u \\
+    &= \pi \int_0^\infty
+       \frac{\phi''_\delta\bigl(-\frac{1}{2}\log(r^2 + \varepsilon^2)\bigr)}
+            {r^2 + \varepsilon^2}\,r\,\dd r
+    = \pi \int_{-\infty}^{-\log\varepsilon} \phi''_\delta(v)\,\dd v.
+  \end{aligned}
+\end{equation}
+Because $\varepsilon \in (0, 1/2)$ and $\delta \in (0, 1/8)$, we have
+$-\log\varepsilon > \log 2 > 1/8 > \delta$, so
+$\supp(\phi''_\delta) \subseteq [0, \delta] \subseteq (-\infty, -\log\varepsilon)$ and
+$\int_{-\infty}^{-\log\varepsilon} \phi''_\delta(v)\,\dd v = 1$. Setting
+$\psi_{\varepsilon,\delta} = \psi_{\varepsilon,\delta}^{(1)} + \psi_{\varepsilon,\delta}^{(2)}$ and
+adding \eqref{eq:int-psi1} and \eqref{eq:int-psi2} yields \eqref{eq:psi-L1}.
+\end{proof}
+
+Exponential integrability of the Laplacian occupation term in Section~\ref{sec:small} relies on the
+following sharp one-dimensional Brownian exponential-square inequality.
+
+\begin{lemma}[Sharp Brownian occupation exponential-square inequality]\label{lem:occupation}
+Let $(B_t)_{t \in [0, 1]}$ be a standard one-dimensional Brownian motion under $\PP$, and let
+$f : \R \to [0, \infty)$ be continuous, bounded, and integrable with
+$L = \int_{-\infty}^\infty f(y)\,\dd y$. For every $y_0 \in \R$ and every $\alpha \ge 0$ satisfying
+$2\alpha L^2 < 1$,
+\begin{equation}\label{eq:occ-mgf}
+  \EE\biggl[\exp\biggl(\alpha\Bigl(\int_0^1 f(y_0 - B_t)\,\dd t\Bigr)^2\biggr)\biggr]
+  \le \bigl(1 - 2\alpha L^2\bigr)^{-1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $A = \int_0^1 f(y_0 - B_t)\,\dd t \ge 0$. For each integer $k \ge 1$, ordering the integration
+times over the open simplex $\Delta_k = \{0 < t_1 < t_2 < \dots < t_k < 1\}$ gives
+\[
+  \EE[A^k]
+  = k! \int_{\Delta_k} \EE\biggl[\prod_{i = 1}^k f(y_0 - B_{t_i})\biggr]\,\dd t_1 \dots \dd t_k.
+\]
+Writing $t_0 = 0$ (with $B_0 = 0$ almost surely), the increments
+$B_{t_i} - B_{t_{i - 1}} \sim \mathcal{N}(0, t_i - t_{i - 1})$ are mutually independent.
+Conditioning sequentially from $i = k$ down to $i = 1$ and bounding each Gaussian density uniformly
+by $(2\pi(t_i - t_{i - 1}))^{-1/2}$ yields
+\[
+  \EE\biggl[\prod_{i = 1}^k f(y_0 - B_{t_i})\biggr]
+  \le \Bigl(\frac{L}{\sqrt{2\pi}}\Bigr)^k \prod_{i = 1}^k (t_i - t_{i - 1})^{-1/2}.
+\]
+By induction on $k$ using the Euler Beta integral
+$\int_0^1 u^{-1/2}(1 - u)^{a - 1}\,\dd u = \Gamma(1/2)\,\Gamma(a)/\Gamma(a + 1/2)$, the Dirichlet
+simplex integral evaluates to
+\begin{equation}\label{eq:dirichlet}
+  \int_{\Delta_k} \prod_{i = 1}^k (t_i - t_{i - 1})^{-1/2}\,\dd t_1 \dots \dd t_k
+  = \frac{\Gamma(1/2)^k}{\Gamma(k/2 + 1)}
+  = \frac{\pi^{k/2}}{\Gamma(k/2 + 1)}.
+\end{equation}
+Specializing to even exponents $k = 2m$ ($m \ge 0$), where $\Gamma(m + 1) = m!$, gives
+\begin{equation}\label{eq:occ-even}
+  \EE\bigl[A^{2m}\bigr] \le \frac{(2m)!}{m!}\Bigl(\frac{L^2}{2}\Bigr)^m,
+\end{equation}
+which matches $L^{2m}\,\EE[Z^{2m}]$ for $Z \sim \mathcal{N}(0, 1)$ and holds trivially at $m = 0$.
+Multiplying \eqref{eq:occ-even} by $\alpha^m/m!$, summing over $m \ge 0$ by monotone convergence,
+and invoking the binomial series
+$\sum_{m = 0}^\infty \frac{(2m)!}{(m!)^2}(x/4)^m = (1 - x)^{-1/2}$ at $x = 2\alpha L^2 \in [0, 1)$
+yields
+\[
+  \EE\bigl[\exp(\alpha A^2)\bigr]
+  = \sum_{m = 0}^\infty \frac{\alpha^m}{m!}\,\EE\bigl[A^{2m}\bigr]
+  \le \sum_{m = 0}^\infty \frac{(2m)!}{(m!)^2}\Bigl(\frac{\alpha L^2}{2}\Bigr)^m
+  = \bigl(1 - 2\alpha L^2\bigr)^{-1/2},
+\]
+proving \eqref{eq:occ-mgf}.
+\end{proof}
+
+\subsection{Confocal Joukowsky ellipses and arc-length optimization}\label{subsec:ellipses}
+
+We next construct the deterministic curve pairs driving the large-$|\lambda|$ and large-$|\beta|$
+divergence theorems. For a focal scale $c > 0$ and elliptic radii $0 < r < r'$, consider the pair of
+confocal ellipses
+\begin{equation}\label{eq:def-ellipse}
+  \eta_r(\theta) = \bigl(c\cosh r\cos\theta,\, c\sinh r\sin\theta\bigr),
+  \qquad \theta \in [0, 2\pi],
+\end{equation}
+with semi-axes $a = c\cosh r$, $b = c\sinh r$, $a' = c\cosh r'$, and $b' = c\sinh r'$, so that
+$a^2 - b^2 = (a')^2 - (b')^2 = c^2$, $a + b = c e^r$, and $a' + b' = c e^{r'}$. Under the
+identification $\R^2 \cong \C$, one has $\eta_r(\theta) = c\cosh(r + \ii\theta)$.
+
+\begin{lemma}[Exact confocal-ellipse logarithmic double contour integral]\label{lem:joukowsky}
+For every $c > 0$ and every $0 < r < r'$,
+\begin{equation}\label{eq:joukowsky}
+  \int_0^{2\pi} \int_0^{2\pi}
+    \bigl(-\log\bigl|\eta_r(\theta) - \eta_{r'}(\varphi)\bigr|\bigr)
+    \bigl(\partial_\theta \eta_{r,1}(\theta)\bigr)
+    \bigl(\partial_\varphi \eta_{r',1}(\varphi)\bigr)\,\dd\theta\,\dd\varphi
+  = 2\pi^2 a a' e^{-r'}\sinh r
+  = \frac{2\pi^2 a a' b}{a' + b'}.
+\end{equation}
+In particular, as $r' \downarrow r$ with fixed aspect ratio $q = b/a = \tanh r \in (0, 1)$, the
+double integral converges to $2\pi^2 a^2 b/(a + b) = 2\pi^2 q a^2/(1 + q)$.
+\end{lemma}
+
+\begin{proof}
+Set $w = e^{r + \ii\theta}$ and $w' = e^{r' + \ii\varphi}$, so $|w| = e^r < e^{r'} = |w'|$ and
+\begin{equation}\label{eq:jouk-factor}
+  \eta_r(\theta) - \eta_{r'}(\varphi)
+  = \frac{c}{2}\bigl(w + w^{-1} - w' - (w')^{-1}\bigr)
+  = -\frac{c w'}{2}\Bigl(1 - \frac{w}{w'}\Bigr)\Bigl(1 - \frac{1}{w w'}\Bigr).
+\end{equation}
+Since $|w/w'| = e^{r - r'} < 1$ and $|(w w')^{-1}| = e^{-(r + r')} < 1$, both logarithmic series
+$-\log(1 - z) = \sum_{n = 1}^\infty z^n/n$ converge absolutely and uniformly on $[0, 2\pi]^2$.
+Taking real parts of the logarithm of \eqref{eq:jouk-factor} produces the Fourier expansion
+\begin{equation}\label{eq:jouk-fourier}
+  -\log\bigl|\eta_r(\theta) - \eta_{r'}(\varphi)\bigr|
+  = -\log\Bigl(\frac{c e^{r'}}{2}\Bigr)
+    + \sum_{n = 1}^\infty \frac{e^{-n r'}}{n}
+      \Bigl(e^{n r}\cos\bigl(n(\theta - \varphi)\bigr)
+        + e^{-n r}\cos\bigl(n(\theta + \varphi)\bigr)\Bigr).
+\end{equation}
+Multiply \eqref{eq:jouk-fourier} by
+$\partial_\theta \eta_{r,1}(\theta)\,\partial_\varphi \eta_{r',1}(\varphi)
+= (-a\sin\theta)(-a'\sin\varphi) = a a'\sin\theta\sin\varphi$ and integrate over
+$(\theta, \varphi) \in [0, 2\pi]^2$. By trigonometric orthogonality, the constant mode and all modes
+$n \ge 2$ vanish. In the $n = 1$ mode,
+$\cos(\theta - \varphi) = \cos\theta\cos\varphi + \sin\theta\sin\varphi$ and
+$\cos(\theta + \varphi) = \cos\theta\cos\varphi - \sin\theta\sin\varphi$, while
+$\int_0^{2\pi} \sin^2\theta\,\dd\theta = \pi$, so only the $\sin\theta\sin\varphi$ component
+survives with coefficient $e^{-r'}(e^r - e^{-r}) = 2 e^{-r'}\sinh r = 2 b/(a' + b')$:
+\begin{equation}\label{eq:jouk-eval}
+  \int_0^{2\pi} \int_0^{2\pi}
+    \bigl(-\log\bigl|\eta_r(\theta) - \eta_{r'}(\varphi)\bigr|\bigr)
+    \bigl(\partial_\theta \eta_{r,1}(\theta)\bigr)
+    \bigl(\partial_\varphi \eta_{r',1}(\varphi)\bigr)\,\dd\theta\,\dd\varphi
+  = a a' \cdot 2 e^{-r'}\sinh r \cdot \pi^2
+  = \frac{2\pi^2 a a' b}{a' + b'}.
+\end{equation}
+Sending $r' \downarrow r$ yields $a' \to a$ and $b' \to b = q a$, hence the limiting value
+$2\pi^2 a^2 b/(a + b) = 2\pi^2 q a^2/(1 + q)$.
+\end{proof}
+
+Notice that the scale-dependent constant $-\log(c e^{r'}/2)$ in \eqref{eq:jouk-fourier} drops out
+upon integration against $\sin\theta\sin\varphi$: choosing $c > 0$ small forces
+$|\eta_r(\theta) - \eta_{r'}(\varphi)| \le 2 a' \le 1/2$ everywhere on $[0, 2\pi]^2$, so the
+positive-part truncation in $\log_+$ is inactive while the normalized kernel divided by $a^2$ is
+unchanged. Analogously, for two concentric circles
+$\eta_{\inn}(\theta) = (R_{\inn}\cos\theta, R_{\inn}\sin\theta)$ and
+$\eta_{\outt}(\varphi) = (R_{\outt}\cos\varphi, R_{\outt}\sin\varphi)$ with
+$0 < R_{\inn} < R_{\outt} \le 1/4$, integrating
+$-\log|R_{\inn} e^{\ii\theta} - R_{\outt} e^{\ii\varphi}|
+= -\log R_{\outt} + \sum_{n = 1}^\infty \frac{1}{n}(R_{\inn}/R_{\outt})^n\cos(n(\theta - \varphi))$
+against $\partial_\theta \eta_{\inn}(\theta) \cdot \partial_\varphi \eta_{\outt}(\varphi)
+= R_{\inn} R_{\outt}\cos(\theta - \varphi)$ gives
+\begin{equation}\label{eq:circle-kernel}
+  \int_0^{2\pi} \int_0^{2\pi}
+    \bigl(-\log\bigl|\eta_{\inn}(\theta) - \eta_{\outt}(\varphi)\bigr|\bigr)
+    \bigl(\partial_\theta \eta_{\inn}(\theta) \cdot \partial_\varphi \eta_{\outt}(\varphi)\bigr)\,
+    \dd\theta\,\dd\varphi
+  = 2\pi^2 R_{\inn}^2,
+\end{equation}
+while the $1$-periodic loops $\gamma_{\inn}(u) = \eta_{\inn}(2\pi u)$ and
+$\gamma_{\outt}(u) = \eta_{\outt}(2\pi u)$ have combined half-energy
+$E = \frac{1}{2}\int_0^1 (|\gamma'_{\inn}(u)|^2 + |\gamma'_{\outt}(u)|^2)\,\dd u
+= 2\pi^2(R_{\inn}^2 + R_{\outt}^2)$, so $E/K = 1 + (R_{\outt}/R_{\inn})^2 \downarrow 2$ as
+$R_{\outt}/R_{\inn} \downarrow 1$.
+
+For the confocal ellipse pair $(\eta_r, \eta_{r'})$, the double contour integral
+\eqref{eq:joukowsky} is invariant under arbitrary orientation-preserving $C^1$ reparametrizations of
+$[0, 1]$ onto $[0, 2\pi]$, whereas by Cauchy--Schwarz the energy $\int_0^1 |\gamma'(u)|^2\,\dd u$ is
+minimized at constant Euclidean speed $|\gamma'(u)| \equiv \Per(a, b)$, attaining
+\begin{equation}\label{eq:arclength-energy}
+  \int_0^1 |\gamma'(u)|^2\,\dd u
+  = \Per(a, b)^2
+  = a^2 L(q)^2,
+  \qquad
+  L(q) := \int_0^{2\pi} \sqrt{\sin^2\theta + q^2\cos^2\theta}\,\dd\theta.
+\end{equation}
+Explicitly, because $s_r(\theta) = \sqrt{a^2\sin^2\theta + b^2\cos^2\theta} \ge b > 0$ everywhere,
+the normalized arc-length map $\sigma_r(\theta) = \Per(a, b)^{-1}\int_0^\theta s_r(\xi)\,\dd\xi$ is
+a strictly increasing smooth diffeomorphism of $\R$ with $\sigma_r(0) = 0$ and
+$\sigma_r(\theta + 2\pi) = \sigma_r(\theta) + 1$; its smooth inverse $\theta_r = \sigma_r^{-1}$
+satisfies $\theta_r(u + 1) = \theta_r(u) + 2\pi$ and
+$\theta'_r(u) = \Per(a, b)/s_r(\theta_r(u))$, yielding constant-speed $1$-periodic curves with
+combined half-energy
+\begin{equation}\label{eq:ellipse-E}
+  E = \frac{\Per(a, b)^2 + \Per(a', b')^2}{2}
+\end{equation}
+and energy-to-kernel ratio converging, for fixed $q = \tanh r \in (0, 1)$ as $r' \downarrow r$, to
+\begin{equation}\label{eq:ratio-limit}
+  \frac{E}{K}
+  = \frac{\Per(a, b)^2 + \Per(a', b')^2}{4\pi^2 a a' b/(a' + b')}
+  \xrightarrow[r' \downarrow r]{}
+  \frac{2 a^2 L(q)^2}{4\pi^2 a^2 q/(1 + q)}
+  = \frac{1 + q}{2\pi^2 q}\,L(q)^2
+  = \mathcal{R}(q).
+\end{equation}
+
+\begin{lemma}[Annular loop pairs and rational upper bound on $\Lell$]\label{lem:loops}
+For every $q \in (0, 1)$ and $\delta_0 > 0$, there exist $1$-periodic $C^1$ curves
+$\gamma_{\inn}, \gamma_{\outt} : \R \to \R^2$ and constants $\rho, K, E > 0$ such that
+$E/K < \mathcal{R}(q) + \delta_0$, $\gamma_{\inn,2}(0) = \gamma_{\outt,2}(0) = 0$,
+$\gamma_{\inn,1}(0) < 0 < \gamma_{\outt,1}(0)$,
+$6\rho \le |\gamma_{\inn}(u) - \gamma_{\outt}(v)| \le 1/2$ for all $u, v \in \R$,
+$|(x, 0) - \gamma_{\outt}(v)| \ge 3\rho$ for all $x \in [\gamma_{\inn,1}(0), 0]$ and $v \in \R$,
+$|\gamma_{\inn}(u) - (x, 0)| \ge 3\rho$ for all $x \in [0, \gamma_{\outt,1}(0)]$ and $u \in \R$,
+the combined half-energy $\frac{1}{2}\int_0^1 (|\gamma'_{\inn}|^2 + |\gamma'_{\outt}|^2)$ is at
+most $E$, and the first-coordinate logarithmic double line integral is at least $K$. The same
+conclusion holds with $2 + \delta_0$ in place of $\mathcal{R}(q) + \delta_0$ for the full
+dot-product logarithmic double line integral of two concentric circles. Moreover,
+\begin{equation}\label{eq:Lell-rational}
+  0 < \Lell = \inf_{q \in (0, 1)} \mathcal{R}(q) < \frac{71}{20}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $r = \atanh(q) > 0$, choose $r' > r$ close enough to $r$ that $E/K < \mathcal{R}(q) + \delta_0$
+by \eqref{eq:ratio-limit}, and choose $c > 0$ small enough that $2 a' \le 1/2$. Put
+$x_0 = (a + a')/2$ and translate both confocal ellipses horizontally by $(-x_0, 0)$, defining
+$\gamma_{\inn}(u) = \eta_r(\theta_r(u)) - (x_0, 0)$ and
+$\gamma_{\outt}(v) = \eta_{r'}(\theta_{r'}(v)) - (x_0, 0)$. Common translation preserves all
+pairwise differences and derivatives, so $K = 2\pi^2 a a' b/(a' + b')$, $E$ is given by
+\eqref{eq:ellipse-E}, and $|\gamma_{\inn}(u) - \gamma_{\outt}(v)| \le 2 a' \le 1/2$. At $u = v = 0$,
+$\gamma_{\inn}(0) = (-(a' - a)/2, 0)$ and $\gamma_{\outt}(0) = ((a' - a)/2, 0)$ lie on opposite
+sides of the origin along the horizontal axis. Furthermore:
+\begin{itemize}[leftmargin=1.8em]
+\item for every $x \in [-(a' - a)/2, 0]$, the point $(x + x_0, 0)$ satisfies
+  $0 < a \le x + x_0 \le (a + a')/2 < a'$, so the compact segment $[-(a' - a)/2, 0] \times \{0\}$
+  lies strictly inside the open outer ellipse and has positive minimum distance $d_{\br,1} > 0$ from
+  $\gamma_{\outt}([0, 1])$;
+\item for every $x \in [0, (a' - a)/2]$ and every $\theta \in \R$,
+  $(x + x_0) - a\cos\theta \ge (a' - a)/2 > 0$, so $|(x, 0) - \gamma_{\inn}(u)| \ge (a' - a)/2$;
+\item since $a < a'$ and $b < b'$, the two compact ellipses are disjoint and have positive minimum
+  distance $d_{\min} > 0$.
+\end{itemize}
+Taking $0 < \rho \le \min(d_{\min}/6, d_{\br,1}/3, (a' - a)/6)$ gives all three separation bounds.
+Applying the same translation $x_0 = (R_{\inn} + R_{\outt})/2$ to the concentric circles
+$\eta_{\inn}(2\pi u) - (x_0, 0)$ and $\eta_{\outt}(2\pi v) - (x_0, 0)$ with
+$0 < R_{\inn} < R_{\outt} \le 1/4$ and $1 + (R_{\outt}/R_{\inn})^2 < 2 + \delta_0$ establishes the
+dot-product statement via \eqref{eq:circle-kernel}.
+
+To prove \eqref{eq:Lell-rational}, observe that for every $q \in (0, 1)$,
+$L(q) \ge \int_0^{2\pi} |\sin\theta|\,\dd\theta = 4$ and $(1 + q)/q > 1$, so
+$\mathcal{R}(q) \ge 8/\pi^2 > 0$ and $\Lell \ge 8/\pi^2 > 0$. For the upper bound, evaluate at
+$q = 3/5 \in (0, 1)$. By quadrant symmetry,
+$L(3/5) = 4\int_0^{\pi/2} \sqrt{1 - \frac{16}{25}\cos^2\theta}\,\dd\theta$. Since all Taylor
+coefficients of $-\sqrt{1 - u}$ beyond the constant term are positive,
+$\sqrt{1 - u} \le 1 - \frac{1}{2} u - \frac{1}{8} u^2 - \frac{1}{16} u^3$ for all $u \in [0, 1)$.
+Applying this at $u = \frac{16}{25}\cos^2\theta$ together with the Wallis integrals
+$\int_0^{\pi/2} \cos^2\theta\,\dd\theta = \pi/4$,
+$\int_0^{\pi/2} \cos^4\theta\,\dd\theta = 3\pi/16$, and
+$\int_0^{\pi/2} \cos^6\theta\,\dd\theta = 5\pi/32$ yields
+\begin{equation}\label{eq:L-35}
+  \begin{aligned}
+    L(3/5)
+    &\le 2\pi\Bigl(1 - \frac{1}{2}\cdot\frac{16}{25}\cdot\frac{1}{2}
+       - \frac{1}{8}\cdot\frac{256}{625}\cdot\frac{3}{8}
+       - \frac{1}{16}\cdot\frac{4096}{15625}\cdot\frac{5}{16}\Bigr) \\
+    &= 2\pi\Bigl(1 - \frac{4}{25} - \frac{12}{625} - \frac{32}{6250}\Bigr)
+    = 2\pi \cdot \frac{2549}{3125}.
+  \end{aligned}
+\end{equation}
+Substituting \eqref{eq:L-35} into $\mathcal{R}(3/5)$ cancels $\pi^2$ identically:
+\begin{equation}\label{eq:R-35}
+  \Lell \le \mathcal{R}(3/5)
+  = \frac{4}{3\pi^2}\,L(3/5)^2
+  \le \frac{16 \cdot 2549^2}{3 \cdot 3125^2}
+  = \frac{103958416}{29296875}
+  \approx 3.54844727
+  < \frac{71}{20} = 3.55,
+\end{equation}
+because $20 \cdot 103958416 = 2079168320 < 2080078125 = 71 \cdot 29296875$.
+\end{proof}
+
+\section{Canonical Wiener Space, Cameron--Martin Shifts, and \texorpdfstring{$L^2$}{L2} Integrals}\label{sec:wiener}
+
+\subsection{Canonical planar Brownian motions and dyadic Cameron--Martin shifts}\label{subsec:canon}
+
+We realize $\Pcan$ directly on $\Ocan = \{0, 1, 2, 3\} \times \N \to \R$ as the fourfold product of
+countable products $\prod_{r = 0}^\infty \mathcal{N}(0, 1)$ of standard Gaussian laws. Reserve
+$r = 0$ for the constant Haar function $1$ (with primitive $t$) and enumerate the dyadic Haar basis
+functions $h_{n,k}$ ($n \ge 0$, $0 \le k < 2^n$) on $[0, 1]$ by $r = r(n, k) \ge 1$, where
+\[
+  h_{n,k}(t) = 2^{n/2}\bigl(\ind_{[k 2^{-n},\, (k + 1/2)2^{-n})}(t)
+    - \ind_{[(k + 1/2)2^{-n},\, (k + 1)2^{-n})}(t)\bigr),
+\]
+with compactly supported Schauder tent primitives $S_{n,k}(t) = \int_0^t h_{n,k}(u)\,\dd u$ obeying
+$0 \le S_{n,k}(t) \le 2^{-(n/2 + 1)}$ and having pairwise disjoint open supports across
+$0 \le k < 2^n$ at each level $n$. On the full-measure event $\mathcal{G}_c \subseteq \Ocan$ where
+$\max_{0 \le k < 2^n} |\omega(c, r(n, k))| \le 2\sqrt{n + 1}$ for all sufficiently large $n$
+(by Borel--Cantelli, since
+$\sum_{n = 0}^\infty 2^n \PP(|Z| > 2\sqrt{n + 1})
+\le 2\sum_{n = 0}^\infty (2/e^2)^n e^{-2} < \infty$), the L\'evy--Ciesielski series
+\begin{equation}\label{eq:levy-ciesielski}
+  B_t^{(c)}(\omega) = \omega(c, 0)\,t
+    + \sum_{n = 0}^\infty \sum_{k = 0}^{2^n - 1} \omega(c, r(n, k))\,S_{n,k}(t),
+  \qquad t \in [0, 1],
+\end{equation}
+converges uniformly on $[0, 1]$. Setting $B_t^{(c)}(\omega) = 0$ for $\omega \notin \mathcal{G}_c$
+and clamping $t$ to $[0, 1]$ outside $[0, 1]$ gives everywhere continuous trajectories starting at
+$0$. By Parseval's identity for the orthonormal Haar basis $\{1\} \cup \{h_{n,k}\}$ of
+$L^2([0, 1])$, the inner product of $\ind_{[0, s]}$ and $\ind_{[0, t]}$ equals $\min(s, t)$, so any
+finite tuple of increments $B_{t_{i + 1}}^{(c)} - B_{t_i}^{(c)}$ over adjacent subintervals of
+$[0, 1]$ is centered jointly Gaussian with covariance $\diag(t_{i + 1} - t_i)$. Hence
+$\Wcan = (B^{(0)}, B^{(1)})$ and $\Wpcan = (B^{(2)}, B^{(3)})$ are independent standard planar
+Brownian motions on $[0, 1]$.
+
+This coordinate construction yields two consequences needed in Section~\ref{sec:large}:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Small-ball positivity.} For every $\delta > 0$, choose a cutoff level $N$ and a tail
+  constant $C_0 \ge 2$ such that both $\sum_{n > N} 2^{-(n/2 + 1)} C_0 \sqrt{n + 1} < \delta/4$ and
+  $\prod_{n > N} (1 - \PP(|Z| > C_0\sqrt{n + 1}))^{2^n} > 0$. Restricting the finitely many
+  coordinates up to level $N$ to a sufficiently small open interval $(-\eta_N, \eta_N)$ and the
+  independent tail coordinates $n > N$ to $|\omega(c, r(n, k))| \le C_0\sqrt{n + 1}$ yields
+  \begin{equation}\label{eq:small-ball}
+    \Pcan\Bigl(\sup_{s \in [0, 1]} |\Wcan_s| < \delta
+      \text{ and } \sup_{t \in [0, 1]} |\Wpcan_t| < \delta\Bigr) > 0.
+  \end{equation}
+\item \emph{Exact finite-level Cameron--Martin translation.} Fix $m \ge 0$ and any paths
+  $g, g' : \R \to \R^2$ with $g(0) = g'(0) = (0, 0)$. Their mesh-$2^{-m}$ piecewise-linear
+  interpolants $\Pi_m g, \Pi_m g'$ on $[0, 1]$ have piecewise-constant derivatives in the
+  $2^m$-dimensional subspace
+  $\mathcal{H}_m = \spn(\{1\} \cup \{h_{n,k} : 0 \le n < m,\, 0 \le k < 2^n\})$. Expanding each of
+  the four coordinate derivatives in the finite orthonormal Haar family indexed by $F_m$ gives shift
+  coefficients $\alpha_{c,r} \in \R$ satisfying Parseval's identity
+  \begin{equation}\label{eq:cm-energy}
+    E := \sum_{c = 0}^3 \sum_{r \in F_m} \alpha_{c,r}^2
+      = 2^m \sum_{j = 0}^{2^m - 1}\Bigl(
+        \bigl|g((j + 1)2^{-m}) - g(j 2^{-m})\bigr|^2
+        + \bigl|g'((j + 1)2^{-m}) - g'(j 2^{-m})\bigr|^2\Bigr),
+  \end{equation}
+  which by Cauchy--Schwarz on each dyadic cell is bounded by
+  $\int_0^1 (|g'(s)|^2 + |(g')'(s)|^2)\,\dd s$ whenever $g, g'$ are continuous on $[0, 1]$ and $C^1$
+  on each open cell $(j 2^{-m}, (j + 1)2^{-m})$. Defining $T : \Ocan \to \Ocan$ by adding
+  $\alpha_{c,r}$ on the finite index set $\{0, 1, 2, 3\} \times F_m$ and leaving all remaining
+  coordinates unchanged, we have almost surely
+  $\Wcan_t(T\omega) = \Wcan_t(\omega) + (\Pi_m g)(t)$ and
+  $\Wpcan_t(T\omega) = \Wpcan_t(\omega) + (\Pi_m g')(t)$ for all $t \in [0, 1]$. Applying the
+  one-dimensional Gaussian translation identity across $\{0, 1, 2, 3\} \times F_m$ gives, for every
+  measurable $F : \Ocan \to [0, \infty]$,
+  \begin{equation}\label{eq:cm-shift}
+    \int_{\Ocan} F(\omega)\,\Pcan(\dd\omega)
+    = \int_{\Ocan} F(T\omega)\,\exp\Bigl(-G(\omega) - \frac{E}{2}\Bigr)\,\Pcan(\dd\omega),
+  \end{equation}
+  where $G(\omega) = \sum_{c = 0}^3 \sum_{r \in F_m} \alpha_{c,r}\,\omega(c, r) \sim \mathcal{N}(0, E)$
+  obeys $\Ecan[G^2] = E$, and $(\Pcan \circ T^{-1}) \ll \Pcan$.
+\end{enumerate}
+
+\subsection{\texorpdfstring{$L^2$}{L2} construction, exact moments, and shifted bounds}\label{subsec:l2}
+
+Let $(W, W')$ be any independent standard planar Brownian motions on $[0, 1]$ under $\PP$, and set
+$\Delta_{n,j} W_1 = W_{1,(j + 1)2^{-n}} - W_{1,j 2^{-n}}$ and
+$\Delta_{n,k} W'_1 = W'_{1,(k + 1)2^{-n}} - W'_{1,k 2^{-n}}$.
+
+\begin{proposition}[Two-parameter It\^o orthogonality and $L^2$ double integrals]\label{prop:ito-l2}
+Let $K : \R^2 \times \R^2 \to \R$ be measurable with $K(0, 0) = 0$ and $K(W_s, W'_t) \in L^2(\PP)$
+for all $(s, t) \in (0, 1]^2$. For every $0 \le m \le n$,
+\begin{equation}\label{eq:ito-diff}
+  \begin{aligned}
+    &\EE\Bigl[\bigl(S_n^K(W, W') - S_m^K(W, W')\bigr)^2\Bigr] \\
+    &\quad = 2^{-2n} \sum_{j = 0}^{2^n - 1} \sum_{k = 0}^{2^n - 1}
+      \EE\Bigl[\bigl(K(W_{j 2^{-n}}, W'_{k 2^{-n}})
+        - K(W_{\lfloor j 2^{m - n}\rfloor 2^{-m}}, W'_{\lfloor k 2^{m - n}\rfloor 2^{-m}})\bigr)^2\Bigr].
+  \end{aligned}
+\end{equation}
+Consequently, $S_n^K(W, W')$ is Cauchy in $L^2(\PP)$ and converges in $L^2(\PP)$ to an almost surely
+unique centered limit $I^K$ obeying the two-parameter It\^o isometry in each of the following cases:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item every bounded continuous kernel $K$ (including $K_{+,\varepsilon}$ for
+  $\varepsilon \in (0, 1/2)$);
+\item the truncated logarithmic kernel $K_+(z, w) = \log_+(|z - w|^{-1})$, yielding $I$ with
+  $\EE[I^2] > 0$ and $\lim_{\varepsilon \to 0^+} \EE[(I_\varepsilon - I)^2] = 0$;
+\item the untruncated kernel $\Kraw(z, w) = -\log|z - w|$, yielding $\Iraw$, as well as the
+  dot-product sums $(2\pi)^{-1}(S_n^{K_+} + S_n^{K_+,(2)})$, yielding
+  $\Idot = (2\pi)^{-1}(I^{(1)} + I^{(2)})$ almost surely, where $I^{(2)}$ is the truncated
+  logarithmic double integral of the coordinate-swapped pair $((W_2, W_1), (W'_2, W'_1))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $S_m^K$ on mesh $2^{-n}$ writes $S_n^K - S_m^K$ as the sum over all $0 \le j, k < 2^n$
+of the products $Y_{j,k}\,\Delta_{n,j} W_1\,\Delta_{n,k} W'_1$, with $Y_{j,k}$ denoting the kernel
+difference in \eqref{eq:ito-diff}. For distinct pairs $(j, k) \neq (j', k')$, assume $j < j'$ by symmetry between
+$W$ and $W'$; then the increment $\Delta_{n,j'} W_1$ has mean zero and is independent of
+$\sigma(W_s : s \le j' 2^{-n}) \vee \sigma(W')$, so the cross term vanishes. When
+$(j, k) = (j', k')$, the three factors $Y_{j,k}^2$, $(\Delta_{n,j} W_1)^2$, and
+$(\Delta_{n,k} W'_1)^2$ are mutually independent, and the latter two each have expectation
+$2^{-n}$, giving \eqref{eq:ito-diff}.
+
+In~(1), pathwise uniform continuity of $(W, W')$ on $[0, 1]$ and boundedness of $K$ send
+\eqref{eq:ito-diff} to $0$ as $m, n \to \infty$ by dominated convergence. For~(2) and~(3), let
+$Z \sim \mathcal{N}(\Delta, \sigma^2 I_2)$ with $\sigma^2 = s + t \in (0, 2]$ and $\Delta \in \R^2$.
+On $|z| < 1$, bounding the planar Gaussian density uniformly by $(2\pi\sigma^2)^{-1}$ on
+$|z| \le \min(1, \sigma)$ and integrating radially on $\min(1, \sigma) < |z| < 1$ gives a universal
+constant $C_1 > 0$ such that
+\begin{equation}\label{eq:log-gauss}
+  \EE\bigl[\bigl(\log_+(|Z|^{-1})\bigr)^2\bigr]
+  \le C_1 \sigma^{-1} = C_1 (s + t)^{-1/2}
+\end{equation}
+uniformly in $\Delta \in \R^2$. On $|z| \ge 1$, assuming $|\Delta| \le B$ with $B \ge 1$, we have
+$0 \le \log|z| \le \log(1 + |\Delta| + |z - \Delta|) \le \log(2 B) + |z - \Delta|$, hence
+$\EE[(\log|Z|)^2] \le C_1(1 + \log B)^2(s + t)^{-1/2}$ uniformly for $|\Delta| \le B$. Because
+$(s + t)^{-1/2}$ is integrable on $[0, 1]^2$ with uniformly bounded dyadic Riemann sums,
+approximating $K_+$ by $K_{+,\varepsilon}$ gives
+$\sup_{n \ge 0} \EE[(S_n^{K_+} - S_n^{K_{+,\varepsilon}})^2] \to 0$ as $\varepsilon \to 0^+$ (and
+similarly for $\Kraw$ with smooth short- and long-distance cutoffs). Combining with~(1) yields the
+$L^2$-Cauchy property of $S_n^{K_+}$ and $S_n^{\Kraw}$, the convergence $I_\varepsilon \to I$ in
+$L^2(\PP)$, the decomposition of $\Idot$, and the It\^o isometry for $\EE[I^2]$, which is strictly
+positive because for every $(s, t) \in (0, 1]^2$ the law $\mathcal{N}(0, (s + t) I_2)$ assigns
+positive mass to $\{0 < |z| \le 1/2\}$, where $(\log_+(|z|^{-1}))^2 \ge (\log 2)^2 > 0$.
+\end{proof}
+
+\begin{lemma}[Uniform $L^2$ bound for shifted dyadic double sums]\label{lem:shifted-l2}
+There exists a universal constant $C_0 > 0$ such that for every realization $(W, W')$ under $\PP$,
+every $n \ge 0$, every $B \ge 1$, and all paths $g, g' : \R \to \R^2$ with
+$g(0) = g'(0) = (0, 0)$ and $\sup_{s, t \in [0, 1]} |g(s) - g'(t)| \le B$, writing $W^g = W + g$,
+$W'^{g'} = W' + g'$, $E_1(g) = 2^n \sum_{j = 0}^{2^n - 1} (\Delta_{n,j} g_1)^2$,
+$E_1(g') = 2^n \sum_{k = 0}^{2^n - 1} (\Delta_{n,k} g'_1)^2$, and
+\[
+  D_n^K(g, g') = \sum_{j = 0}^{2^n - 1} \sum_{k = 0}^{2^n - 1}
+    K\bigl(W_{j 2^{-n}}^g, W'_{k 2^{-n}}{}^{g'}\bigr)\,(\Delta_{n,j} g_1)\,(\Delta_{n,k} g'_1),
+\]
+one has
+\begin{equation}\label{eq:shifted-Kplus}
+  \EE\Bigl[\bigl(S_n^{K_+}(W^g, W'^{g'}) - D_n^{K_+}(g, g')\bigr)^2\Bigr]
+  \le C_0\bigl(1 + E_1(g) + E_1(g')\bigr),
+\end{equation}
+the identical bound for the second-coordinate sums $(S_n^{K_+,(2)}, D_n^{K_+,(2)}, E_2)$, and
+\begin{equation}\label{eq:shifted-Kraw}
+  \EE\Bigl[\bigl(S_n^{\Kraw}(W^g, W'^{g'}) - D_n^{\Kraw}(g, g')\bigr)^2\Bigr]
+  \le C_0(1 + \log B)^2\bigl(1 + E_1(g) + E_1(g')\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding $(\Delta_{n,j} W_1 + \Delta_{n,j} g_1)(\Delta_{n,k} W'_1 + \Delta_{n,k} g'_1)$ decomposes
+$S_n^K(W^g, W'^{g'}) - D_n^K(g, g')$ as $A_{11} + A_{10} + A_{01}$, with
+$(A_{11} + A_{10} + A_{01})^2 \le 3(A_{11}^2 + A_{10}^2 + A_{01}^2)$. Put
+$X_{j,k} = K(W_{j 2^{-n}}^g, W'_{k 2^{-n}}{}^{g'})$; then $X_{0,0} = 0$ almost surely and, by
+\eqref{eq:log-gauss} and its large-distance counterpart,
+$\EE[X_{j,k}^2] \le M_B((j + k)2^{-n})^{-1/2}$ for $j + k \ge 1$, where $M_B = C_1$ for $K_+$ and
+$M_B = C_1(1 + \log B)^2$ for $\Kraw$. Note that
+$\sum_{j + k \ge 1} 2^{-2n}((j + k)2^{-n})^{-1/2}
+\le 2\sum_{k = 1}^{2^n - 1} 2^{-n}(k 2^{-n})^{-1/2} \le 4$ by the elementary comparison
+$k^{-1/2} \le 2(\sqrt{k} - \sqrt{k - 1})$. Now:
+\begin{itemize}[leftmargin=1.8em]
+\item two-parameter orthogonality gives
+  $\EE[A_{11}^2] = 2^{-2n}\sum_{j,k} \EE[X_{j,k}^2] \le 4 M_B$;
+\item for $A_{10} = \sum_j (\sum_k X_{j,k}\,\Delta_{n,k} g'_1)\,\Delta_{n,j} W_1$, martingale
+  orthogonality in $j$ and Cauchy--Schwarz in $k$ give
+  \[
+    \EE[A_{10}^2]
+    = 2^{-n} \sum_{j = 0}^{2^n - 1}
+      \EE\biggl[\Bigl(\sum_{k = 0}^{2^n - 1} X_{j,k}\,\Delta_{n,k} g'_1\Bigr)^2\biggr]
+    \le E_1(g') \cdot 2^{-2n} \sum_{j,k} \EE[X_{j,k}^2]
+    \le 4 M_B E_1(g');
+  \]
+\item by symmetry between $W$ and $W'$, $\EE[A_{01}^2] \le 4 M_B E_1(g)$.
+\end{itemize}
+Summing the three estimates with $C_0 = 12 C_1$ proves \eqref{eq:shifted-Kplus} and
+\eqref{eq:shifted-Kraw}.
+\end{proof}
+
+\begin{proposition}[$L^2$ construction of $J$, exact mean, shifted-box bound, and law invariance]\label{prop:J-and-law}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every realization $(W, W')$ under $\PP$ and all $\varepsilon, \delta > 0$,
+  \begin{equation}\label{eq:J-second}
+    \EE[J_\varepsilon J_\delta]
+    = \int_{[0, 1]^4} \bigl(4\pi^2 \det \Sigma_{\varepsilon,\delta}(s_1, s_2, t_1, t_2)\bigr)^{-1}\,
+      \dd s_1\,\dd s_2\,\dd t_1\,\dd t_2,
+  \end{equation}
+  where
+  \[
+    \Sigma_{\varepsilon,\delta}(s_1, s_2, t_1, t_2) =
+    \begin{pmatrix}
+      s_1 + t_1 + \varepsilon & \min(s_1, s_2) + \min(t_1, t_2) \\
+      \min(s_1, s_2) + \min(t_1, t_2) & s_2 + t_2 + \delta
+    \end{pmatrix}.
+  \]
+  Consequently $\EE[(J_\varepsilon - J_\delta)^2] \to 0$ as $\varepsilon, \delta \to 0^+$, giving an
+  almost surely unique and nonnegative $L^2(\PP)$ limit $J$.
+\item For every $\varepsilon > 0$,
+  \[
+    \EE[J_\varepsilon]
+    = \int_0^1 \int_0^1 \frac{\dd s\,\dd t}{2\pi(s + t + \varepsilon)}
+    = \frac{(2 + \varepsilon)\log(2 + \varepsilon)
+      - 2(1 + \varepsilon)\log(1 + \varepsilon) + \varepsilon\log\varepsilon}{2\pi},
+  \]
+  and therefore $\EE[J] = (\log 2)/\pi$.
+\item For every $\tau \in (0, 1]$, every $\varepsilon > 0$, and all continuous paths
+  $g, g' : [0, 1] \to \R^2$,
+  \begin{equation}\label{eq:J-box}
+    \EE\biggl[\int_0^\tau \int_0^\tau
+      p_\varepsilon\bigl(W_s + g(s) - W'_t - g'(t)\bigr)\,\dd s\,\dd t\biggr]
+    \le \tau.
+  \end{equation}
+\item For any two realizations $(W^{(1)}, W'^{(1)})$ under $\PP_1$ and $(W^{(2)}, W'^{(2)})$ under
+  $\PP_2$, the joint distribution of $(I, J)$ is identical under $\PP_1$ and $\PP_2$, and the same
+  holds for $(\Iraw, J)$ and $(\Idot, J)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), evaluating the centered planar Gaussian expectation
+$\EE[p_\varepsilon(W_{s_1} - W'_{t_1})\,p_\delta(W_{s_2} - W'_{t_2})]$ via convolution with
+independent $\mathcal{N}(0, \varepsilon I_2)$ and $\mathcal{N}(0, \delta I_2)$ variables produces
+\eqref{eq:J-second}. For every ordering of $(s_1, s_2)$ and $(t_1, t_2)$ in $(0, 1)$,
+\[
+  \det \Sigma_{\varepsilon,\delta}
+  \ge \det \Sigma_{0,0}
+  \ge \bigl(\min(s_1, s_2) + \min(t_1, t_2)\bigr)\bigl(|s_1 - s_2| + |t_1 - t_2|\bigr),
+\]
+with equality when $(s_1 - s_2)(t_1 - t_2) \ge 0$ and an additional term $|s_1 - s_2|\,|t_1 - t_2|$
+when $(s_1 - s_2)(t_1 - t_2) < 0$. Changing variables to $u = \min(s_1, s_2)$, $v = \min(t_1, t_2)$,
+$a = |s_1 - s_2|$, and $b = |t_1 - t_2|$ and using
+$\int_0^1 \int_0^1 (u + v)^{-1}\,\dd u\,\dd v = 2\log 2 < \infty$ shows that
+$(4\pi^2 \det \Sigma_{0,0})^{-1}$ is integrable on $[0, 1]^4$ (with integral at most
+$4(\log 2)^2/\pi^2$). Dominated convergence then implies $\EE[(J_\varepsilon - J_\delta)^2] \to 0$
+as $\varepsilon, \delta \to 0^+$, and passing to an almost surely convergent subsequence preserves
+nonnegativity.
+
+Item~(2) follows from $\EE[p_\varepsilon(W_s - W'_t)] = (2\pi(s + t + \varepsilon))^{-1}$, two
+integrations on $[0, 1]$, and $|\EE[J_\varepsilon] - \EE[J]| \le \|J_\varepsilon - J\|_{L^2} \to 0$.
+
+For~(3), by Tonelli's theorem and convolution of $W_s - W'_t \sim \mathcal{N}(0, (s + t) I_2)$ with
+$p_\varepsilon$, the integrand expectation equals
+$p_{s + t + \varepsilon}(g(s) - g'(t)) \le (2\pi(s + t + \varepsilon))^{-1} \le (2\pi(s + t))^{-1}$
+for $s + t > 0$. Rescaling $(s, t) = \tau(u, v)$ yields
+\[
+  \int_0^\tau \int_0^\tau \frac{\dd s\,\dd t}{2\pi(s + t)}
+  = \tau \int_0^1 \int_0^1 \frac{\dd u\,\dd v}{2\pi(u + v)}
+  = \frac{\log 2}{\pi}\,\tau
+  \le \tau,
+\]
+since $\log 2 < 1 < \pi$.
+
+For~(4), let $J_{1/n}^{(n)}$ denote the mesh-$2^{-n}$ dyadic Riemann sum approximating $J_{1/n}$.
+Both $S_n^K$ and $J_{1/n}^{(n)}$ are fixed measurable functions of the finite-dimensional increment
+vector of $(W_1, W_2, W'_1, W'_2)$ on $\{j 2^{-n} : 0 \le j \le 2^n\}$, whose law is uniquely
+determined by the independent Gaussian increment axioms. Hence $(S_n^K, J_{1/n}^{(n)})$ has the same
+law under $\PP_1$ and $\PP_2$ for each $n \ge 1$, and $L^2$ convergence to $(I^K, J)$ under both
+measures implies $\PP_1 \circ (I^K, J)^{-1} = \PP_2 \circ (I^K, J)^{-1}$. Together with
+Section~\ref{subsec:canon} and Proposition~\ref{prop:ito-l2}, this also completes the proof of
+Theorem~\ref{thm:wellposed}.
+\end{proof}
+
+\section{Small-Coupling Exponential Integrability}\label{sec:small}
+
+We now prove Theorem~\ref{thm:small} and the finiteness assertion of Theorem~\ref{thm:ampere}. Fix a
+realization $(W, W')$ under $\PP$ with double integral $I$ and mutual intersection local time $J$,
+and fix $\lambda \in \R$ with $|\lambda| < 1/(3\pi)$ and $\mu \ge 0$. Since $J \ge 0$ almost surely,
+$\EE[\exp(\lambda I - \mu J)] \le \EE[\exp(\lambda I)]$, so it suffices to establish
+\begin{equation}\label{eq:goal-small}
+  \EE\bigl[\exp(\lambda I)\bigr]
+  \le B(\lambda)
+  = \exp\Bigl(\frac{4\lambda^2}{\delta}\Bigr)
+      \Bigl(1 - \frac{9\pi^2\lambda^2}{1 - \delta}\Bigr)^{-1/4},
+  \qquad
+  \delta = \frac{1 - 3\pi|\lambda|}{2}.
+\end{equation}
+Setting $u = 3\pi|\lambda| \in [0, 1)$, we have $\delta = (1 - u)/2 \in (0, 1/2]$,
+$1 - \delta = (1 + u)/2 \in [1/2, 1)$, and
+$1 - \delta - u^2 = \frac{1}{2}(1 - u)(1 + 2 u) > 0$, so
+$\rho_* := 9\pi^2\lambda^2/(1 - \delta) = u^2/(1 - \delta) \in [0, 1)$ and
+$1 \le B(\lambda) < \infty$.
+
+\subsection{Discrete harmonic-conjugate It\^o decomposition}\label{subsec:disc-ito}
+
+Fix $\varepsilon \in (0, 1/2)$ and $\eta \in (0, 1/8)$ (denoting the second smoothing parameter in
+Lemma~\ref{lem:primitive} by $\eta$ to distinguish it from $\delta$ in \eqref{eq:goal-small}), and
+write $K = K_{\varepsilon,\eta}$, $k_x = \partial_x K$, $q_y = \partial_y K$, and
+$\Delta K = \partial_{xx} K + \partial_{yy} K$. For fixed $s \in [0, 1]$ and dyadic step
+$h = 2^{-m}$, summing the Taylor expansion \eqref{eq:taylor-K} at $z_k = W_s - W'_{k h}$ and
+$h^{(k)} = W'_{(k + 1)h} - W'_{k h}$ over $0 \le k < 2^m$ telescopes the increments of $K$ to
+$K(W_s - W'_0) - K(W_s - W'_1)$ and yields
+\begin{equation}\label{eq:inner-split}
+  \sum_{k = 0}^{2^m - 1} k_x\bigl(W_s - W'_{k h}\bigr)\,\Delta_{m,k} W'_1
+  = \mathcal{B}(W_s, W') - \mathcal{Q}_m(W_s, W') + \frac{1}{2}\mathcal{L}(W_s, W') + R_{m,s},
+\end{equation}
+where the four terms satisfy:
+\begin{itemize}[leftmargin=1.8em]
+\item $\mathcal{B}(z, W') = K(z - W'_0) - K(z - W'_1)$ satisfies $|\mathcal{B}(z, W')| \le 2$
+  everywhere by Lemma~\ref{lem:primitive}(1);
+\item $\mathcal{Q}_m(z, W') = \sum_{k = 0}^{2^m - 1} q_y(z - W'_{k h})\,\Delta_{m,k} W'_2$ is the
+  discrete It\^o sum against the second coordinate $W'_2$, with $|q_y| \le \pi/2$ uniformly by
+  Lemma~\ref{lem:primitive}(3), and converges in $L^2(\PP)$ as $m \to \infty$ (uniformly in
+  $z \in \R^2$) to $\mathcal{Q}(z, W') = \int_0^1 q_y(z - W'_t)\,\dd W'_{2,t}$;
+\item $\mathcal{L}(z, W') = \int_0^1 (\Delta K)(z - W'_t)\,\dd t$ obeys by
+  Lemma~\ref{lem:primitive}(4) the $z_1$-independent majorant
+  \begin{equation}\label{eq:L-le-A}
+    \bigl|\mathcal{L}(z, W')\bigr|
+    \le \mathcal{A}(z_2, W'_2)
+    := \int_0^1 \psi_{\varepsilon,\eta}\bigl(z_2 - W'_{2,t}\bigr)\,\dd t,
+    \qquad
+    \int_{-\infty}^\infty \psi_{\varepsilon,\eta}(y)\,\dd y = 2\pi;
+  \end{equation}
+\item $R_{m,s}$ combines the centered quadratic-variation fluctuation
+  \[
+    \frac{1}{2}\sum_{k = 0}^{2^m - 1}\Bigl(
+      \partial_{xx} K(z_k)\bigl((\Delta_{m,k} W'_1)^2 - h\bigr)
+      + 2\,\partial_{xy} K(z_k)\,\Delta_{m,k} W'_1\,\Delta_{m,k} W'_2
+      + \partial_{yy} K(z_k)\bigl((\Delta_{m,k} W'_2)^2 - h\bigr)\Bigr),
+  \]
+  the Riemann-sum error
+  $\frac{1}{2}(h\sum_{k = 0}^{2^m - 1} (\Delta K)(z_k) - \int_0^1 (\Delta K)(W_s - W'_t)\,\dd t)$,
+  and the cubic Taylor remainder bounded by
+  $M\sum_{k = 0}^{2^m - 1} (|\Delta_{m,k} W'_1|^3 + |\Delta_{m,k} W'_2|^3)$.
+\end{itemize}
+Since the centered quadratic summands are orthogonal across $k$ with variance $O(h^2)$ and
+sixth moment $\EE[|\Delta_{m,k} W'_i|^6] = 15 h^3$, the combined error
+$R'_{m,s} = R_{m,s} + \mathcal{Q}(W_s, W') - \mathcal{Q}_m(W_s, W')$ obeys
+$\max_{0 \le j < 2^m} \EE[(R'_{m,j h})^2] \to 0$ as $m \to \infty$. Multiplying
+\eqref{eq:inner-split} at $s_j = j h$ by $\Delta_{m,j} W_1$ and summing over $0 \le j < 2^m$,
+martingale orthogonality in $j$ yields
+\begin{equation}\label{eq:Sm-approx}
+  \EE\Bigl[\bigl(S_m^{k_x}(W, W') - \widetilde{S}_m(W, W')\bigr)^2\Bigr]
+  = h \sum_{j = 0}^{2^m - 1} \EE\bigl[(R'_{m,s_j})^2\bigr]
+  \xrightarrow[m \to \infty]{} 0,
+\end{equation}
+where
+\begin{equation}\label{eq:def-Stilde}
+  \widetilde{S}_m(W, W')
+  = \sum_{j = 0}^{2^m - 1}
+    \Bigl(\mathcal{B}(W_{s_j}, W') - \mathcal{Q}(W_{s_j}, W')
+      + \tfrac{1}{2}\mathcal{L}(W_{s_j}, W')\Bigr)\,\Delta_{m,j} W_1.
+\end{equation}
+
+\subsection{Exponential martingale elimination and weighted H\"older decoupling}\label{subsec:holder}
+
+Conditional on $\mathcal{U} = (W_2, W'_1, W'_2)$, the process $W_1$ is an independent standard
+Brownian motion and each coefficient
+$H_j = \lambda(\mathcal{B}(W_{s_j}, W') - \mathcal{Q}(W_{s_j}, W')
++ \frac{1}{2}\mathcal{L}(W_{s_j}, W'))$ is measurable with respect to
+$\sigma(\mathcal{U}) \vee \sigma(\Delta_{m,i} W_1 : 0 \le i < j)$. Backward induction from
+$j = 2^m - 1$ to $j = 0$ via the Gaussian moment generating function of
+$\Delta_{m,j} W_1 \sim \mathcal{N}(0, h)$ shows that
+$M_m = \sum_{j = 0}^{2^m - 1} (2 H_j\,\Delta_{m,j} W_1 - 2 h H_j^2)$ satisfies $\EE[\exp(M_m)] = 1$.
+Applying Cauchy--Schwarz to $\lambda\widetilde{S}_m = \frac{1}{2} M_m + h\sum_{j = 0}^{2^m - 1} H_j^2$
+yields
+\begin{equation}\label{eq:elim-W1}
+  \EE\bigl[\exp(\lambda\widetilde{S}_m)\bigr]
+  \le \bigl(\EE[\exp(M_m)]\bigr)^{1/2}
+      \biggl(\EE\Bigl[\exp\Bigl(2 h \sum_{j = 0}^{2^m - 1} H_j^2\Bigr)\Bigr]\biggr)^{1/2}
+  = \biggl(\EE\Bigl[\exp\Bigl(2 h \sum_{j = 0}^{2^m - 1} H_j^2\Bigr)\Bigr]\biggr)^{1/2}.
+\end{equation}
+
+Choose the convex weights
+\begin{equation}\label{eq:weights}
+  w_1 = \delta,
+  \qquad
+  w_2 = \frac{1 - \delta}{3},
+  \qquad
+  w_3 = \frac{2(1 - \delta)}{3},
+  \qquad
+  w_1 + w_2 + w_3 = 1,
+\end{equation}
+whose ratio $w_2 : w_3 = 1 : 2$ equalizes the critical exponents of $\mathcal{Q}$ and
+$\frac{1}{2}\mathcal{L}$. For any reals $b, q, \ell$ with $|b| \le 2$, Cauchy--Schwarz gives
+$(b - q + \ell/2)^2 \le b^2/w_1 + q^2/w_2 + \ell^2/(4 w_3) \le 4/\delta + q^2/w_2 + \ell^2/(4 w_3)$.
+Combining this pointwise with \eqref{eq:L-le-A} gives
+\begin{equation}\label{eq:quad-split}
+  2 h \sum_{j = 0}^{2^m - 1} H_j^2
+  \le \frac{8\lambda^2}{\delta}
+      + h \sum_{j = 0}^{2^m - 1}\Bigl(
+        \frac{2\lambda^2}{w_2}\,\mathcal{Q}(W_{s_j}, W')^2
+        + \frac{\lambda^2}{2 w_3}\,\mathcal{A}(W_{2,s_j}, W'_2)^2\Bigr).
+\end{equation}
+Applying Jensen's inequality to the uniform average $h\sum_{j = 0}^{2^m - 1}$ and then H\"older's
+inequality with conjugate exponents $(3, 3/2)$ yields
+\begin{equation}\label{eq:jensen-holder}
+  \begin{aligned}
+    \EE\Bigl[\exp\Bigl(2 h \sum_{j = 0}^{2^m - 1} H_j^2\Bigr)\Bigr]
+    \le \exp\Bigl(\frac{8\lambda^2}{\delta}\Bigr)\,h \sum_{j = 0}^{2^m - 1}
+      &\biggl(\EE\Bigl[\exp\Bigl(\frac{6\lambda^2}{w_2}\,
+        \mathcal{Q}(W_{s_j}, W')^2\Bigr)\Bigr]\biggr)^{1/3} \\
+      \times {} &\biggl(\EE\Bigl[\exp\Bigl(\frac{3\lambda^2}{4 w_3}\,
+        \mathcal{A}(W_{2,s_j}, W'_2)^2\Bigr)\Bigr]\biggr)^{2/3}.
+  \end{aligned}
+\end{equation}
+
+For any fixed $z_0 \in \R^2$ and $u \in \R$, since $|q_y| \le \pi/2$, Fatou's lemma along the
+discrete exponential martingales of $\mathcal{Q}_m(z_0, W')$ gives
+$\EE[\exp(u\,\mathcal{Q}(z_0, W'))] \le \exp(\pi^2 u^2/8)$. Integrating $u$ against
+$\mathcal{N}(0, 2 c)$ via Tonelli's theorem yields, whenever $c \ge 0$ and $\pi^2 c/2 < 1$,
+\begin{equation}\label{eq:Q-mgf}
+  \EE\bigl[\exp\bigl(c\,\mathcal{Q}(z_0, W')^2\bigr)\bigr]
+  \le \Bigl(1 - \frac{\pi^2 c}{2}\Bigr)^{-1/2}.
+\end{equation}
+Substituting $w_2$ and $w_3$ from \eqref{eq:weights}, both parameters match
+$\rho_* = 9\pi^2\lambda^2/(1 - \delta) < 1$:
+\begin{itemize}[leftmargin=1.8em]
+\item $c_1 = 6\lambda^2/w_2 = 18\lambda^2/(1 - \delta)$ satisfies $\pi^2 c_1/2 = \rho_* < 1$, so
+  conditioning on $z_0 = W_{s_j}$ (independent of $W'$) and applying \eqref{eq:Q-mgf} bounds the
+  first factor in \eqref{eq:jensen-holder} by $(1 - \rho_*)^{-1/6}$;
+\item $\alpha_1 = 3\lambda^2/(4 w_3) = 9\lambda^2/(8(1 - \delta))$ and $L = 2\pi$ satisfy
+  $2\alpha_1 L^2 = 8\pi^2 \alpha_1 = \rho_* < 1$, so conditioning on $y_0 = W_{2,s_j}$ (independent
+  of $W'_2$) and applying Lemma~\ref{lem:occupation} bounds the second factor in
+  \eqref{eq:jensen-holder} by $(1 - \rho_*)^{-1/3}$.
+\end{itemize}
+Since $(1 - \rho_*)^{-1/6}(1 - \rho_*)^{-1/3} = (1 - \rho_*)^{-1/2}$ uniformly in $j$, taking the
+outer square root in \eqref{eq:elim-W1} yields
+\begin{equation}\label{eq:Stilde-bound}
+  \EE\bigl[\exp(\lambda\widetilde{S}_m)\bigr]
+  \le \exp\Bigl(\frac{4\lambda^2}{\delta}\Bigr)\bigl(1 - \rho_*\bigr)^{-1/4}
+  = B(\lambda),
+\end{equation}
+uniformly across all $m \ge 0$, $\varepsilon \in (0, 1/2)$, and $\eta \in (0, 1/8)$.
+
+\subsection{Three-stage Fatou passage and consequences}\label{subsec:fatou}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small} and the finiteness half of Theorem~\ref{thm:ampere}]
+We transfer \eqref{eq:Stilde-bound} to $I$ in three $L^2$-to-almost-sure Fatou passages (extracting
+almost surely convergent subsequences at each stage):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item Sending $m \to \infty$ at fixed $(\varepsilon, \eta)$: by Proposition~\ref{prop:ito-l2}(1) and
+  \eqref{eq:Sm-approx}, $\widetilde{S}_m \to I^{k_x}$ in $L^2(\PP)$, so Fatou's lemma gives
+  $\EE[\exp(\lambda I^{k_x})] \le B(\lambda)$.
+\item Sending $\eta \to 0^+$ at fixed $\varepsilon \in (0, 1/2)$: by Lemma~\ref{lem:primitive}(2)
+  and the two-parameter It\^o isometry,
+  $\EE[(I^{k_x} - I_\varepsilon)^2] \le (2\eta/\varepsilon)^2 \to 0$ along
+  $\eta_r = (8(r + 2))^{-1}$, so Fatou's lemma yields
+  $\EE[\exp(\lambda I_\varepsilon)] \le B(\lambda)$.
+\item Sending $\varepsilon \to 0^+$: by Proposition~\ref{prop:ito-l2}(2),
+  $\EE[(I_{\varepsilon_r} - I)^2] \to 0$ along $\varepsilon_r = (2(r + 2))^{-1}$, so Fatou's lemma
+  gives $\EE[\exp(\lambda I)] \le B(\lambda)$, establishing \eqref{eq:small-bound} and the
+  integrability of $\exp(\lambda I - \mu J)$.
+\end{enumerate}
+
+For the exponential tail \eqref{eq:tail-bound}, specialize to $\lambda_* = 1/(4\pi) < 1/(3\pi)$, so
+$3\pi\lambda_* = 3/4$, $\delta = 1/8$, $1 - \delta = 7/8$, $\rho_* = 9/14$, and $1 - \rho_* = 5/14$.
+Since $\pi > 3$, we have $4\lambda_*^2/\delta = 2/\pi^2 < 2/9$ and
+$\exp(4\lambda_*^2/\delta) \le (1 - 2/9)^{-1} = 9/7$, whence
+\[
+  B(\pm\lambda_*)^4
+  \le \Bigl(\frac{9}{7}\Bigr)^4 \cdot \frac{14}{5}
+  = \frac{13122}{1715}
+  < 16 = 2^4,
+\]
+so $B(\pm\lambda_*) \le 2$. Markov's inequality gives
+$\PP(\pm I \ge u) \le e^{-\lambda_* u}\,\EE[e^{\pm\lambda_* I}] \le 2 e^{-u/(4\pi)}$ for every
+$u \ge 0$, and adding the two bounds yields \eqref{eq:tail-bound}.
+
+Finally, let $|\beta| < 1/3$ and $\mu \ge 0$. By Proposition~\ref{prop:ito-l2}(3),
+$\Idot = (2\pi)^{-1}(I^{(1)} + I^{(2)})$ almost surely with $|\beta/\pi| < 1/(3\pi)$. Since
+$J \ge 0$ almost surely, Cauchy--Schwarz and \eqref{eq:small-bound} give
+\[
+  \EE\bigl[\exp(\beta \Idot - \mu J)\bigr]
+  \le \Bigl(\EE\bigl[\exp\bigl((\beta/\pi) I^{(1)}\bigr)\bigr]\Bigr)^{1/2}
+      \Bigl(\EE\bigl[\exp\bigl((\beta/\pi) I^{(2)}\bigr)\bigr]\Bigr)^{1/2}
+  \le B(\beta/\pi) < \infty. \qedhere
+\]
+\end{proof}
+
+\section{Separated Two-Scale Cameron--Martin Divergence}\label{sec:large}
+
+We now prove Theorems~\ref{thm:large}, \ref{thm:crit}, and~\ref{thm:raw}, together with the
+divergence half of Theorem~\ref{thm:ampere}. By Proposition~\ref{prop:J-and-law}(4), it suffices to
+prove all small-intersection blow-up identities on the canonical Wiener space
+$(\Ocan, \Pcan, \Wcan, \Wpcan)$, denoted throughout this section by $(\Omega, \PP, W, W')$.
+
+\subsection{Shifted-tube lower bound and small intersection local time}\label{subsec:tube}
+
+\begin{lemma}[Finite-level Cameron--Martin sequential lower bound]\label{lem:cm-lower}
+Let $X, J \in L^2(\PP)$ and let $X_n \in L^2(\PP)$ satisfy $\EE[(X_n - X)^2] \to 0$. Suppose
+$T : \Omega \to \Omega$, $G \in L^2(\PP)$, and $E \ge 0$ satisfy \eqref{eq:cm-shift} with
+$\EE[G^2] = E$ and $(\PP \circ T^{-1}) \ll \PP$, and let $S \subseteq \Omega$ be measurable with
+$\PP(S) \ge p_0 > 0$ and $J(T\omega) \le \eta$ for almost every $\omega \in S$. If
+$M_{\detm} \in \R$, $V \ge 0$, constants $M_n \in \R$, and remainders $R_n \in L^2(\PP)$ satisfy
+eventually $M_n \ge M_{\detm} - 1$, $\EE[R_n^2] \le V$, and
+$X_n(T\omega) \ge M_n - |R_n(\omega)|$ for almost every $\omega \in S$, then
+\begin{equation}\label{eq:cm-lower}
+  \int_{\{J \le \eta\}} \exp(X)\,\dd\PP
+  \ge \frac{p_0}{2}\,\exp\biggl(M_{\detm} - 2 - \frac{E}{2}
+    - \frac{\sqrt{V + 1} + \sqrt{E + 1}}{\sqrt{p_0/2}}\biggr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Extract a subsequence $n_k \to \infty$ with $X_{n_k} \to X$ almost surely; since
+$(\PP \circ T^{-1}) \ll \PP$, we also have $X_{n_k}(T\omega) \to X(T\omega)$ almost surely. On the
+measurable subsets $S_k = \{\omega \in S : |X_{n_k}(T\omega) - X(T\omega)| \le 1\}$, dominated
+convergence yields $\PP(S_k) \to \PP(S) \ge p_0$, so choosing $k$ sufficiently large ensures
+$\PP(S_k) \ge q_0 := p_0/2$, $M_{n_k} \ge M_{\detm} - 1$, $\EE[R_{n_k}^2] \le V$, and
+$X(T\omega) \ge M_{\detm} - 2 - |R_{n_k}(\omega)|$ almost surely on $S_k$. Applying
+\eqref{eq:cm-shift} to $F(\omega) = \ind_{\{J(\omega) \le \eta\}}\exp(X(\omega))$, restricting to
+$S_k$, and using Jensen's inequality for $x \mapsto e^{-x}$ under $\PP(\cdot \cap S_k)/\PP(S_k)$
+together with Cauchy--Schwarz gives
+\[
+  \begin{aligned}
+    \int_{\{J \le \eta\}} \exp(X)\,\dd\PP
+    &\ge \exp\Bigl(M_{\detm} - 2 - \frac{E}{2}\Bigr)
+         \int_{S_k} \exp\bigl(-|R_{n_k}| - |G|\bigr)\,\dd\PP \\
+    &\ge \PP(S_k)\exp\biggl(M_{\detm} - 2 - \frac{E}{2}
+         - \frac{1}{\PP(S_k)}\int_{S_k} \bigl(|R_{n_k}| + |G|\bigr)\,\dd\PP\biggr) \\
+    &\ge q_0 \exp\biggl(M_{\detm} - 2 - \frac{E}{2}
+         - \frac{\sqrt{V + 1} + \sqrt{E + 1}}{\sqrt{q_0}}\biggr),
+  \end{aligned}
+\]
+since $\PP(S_k)^{-1}\int_{S_k} |R_{n_k}|\,\dd\PP \le \sqrt{V/\PP(S_k)} \le \sqrt{V + 1}/\sqrt{q_0}$
+and similarly for $G$.
+\end{proof}
+
+For each $\delta > 0$, define the closed uniform Wiener tube
+\begin{equation}\label{eq:def-tube}
+  \mathcal{T}_\delta = \Bigl\{\omega \in \Omega :
+    \sup_{s \in [0, 1]} |W_s(\omega)| \le \delta
+    \text{ and }
+    \sup_{t \in [0, 1]} |W'_t(\omega)| \le \delta\Bigr\},
+\end{equation}
+which is measurable by continuity and density of $\Q \cap [0, 1]$, and satisfies
+$p(\delta) := \PP(\mathcal{T}_\delta) > 0$ by \eqref{eq:small-ball}.
+
+\begin{lemma}[Small intersection local time under two-scale separated shifts]\label{lem:small-J}
+Let $0 < \delta \le \rho$, $\tau \in (0, 1]$, and $\eta > 0$ satisfy
+$\tau \le \frac{1}{2}\eta\,p(\delta)$. Suppose $g_m, g'_m : [0, 1] \to \R^2$ are continuous and obey
+\begin{equation}\label{eq:sep-hyp}
+  \bigl|g_m(s) - g'_m(t)\bigr| \ge 3\rho
+  \qquad \text{whenever } (s, t) \in [0, 1]^2 \text{ and } \max(s, t) > \tau,
+\end{equation}
+and let $T : \Omega \to \Omega$ be measurable with $(\PP \circ T^{-1}) \ll \PP$ and
+$(W_t(T\omega), W'_t(T\omega)) = (W_t(\omega) + g_m(t), W'_t(\omega) + g'_m(t))$ on $[0, 1]$ almost
+surely. Then there exists a measurable set $S \subseteq \mathcal{T}_\delta$ with
+$\PP(S) \ge \frac{1}{2} p(\delta)$ and $J(T\omega) \le \eta$ for almost every $\omega \in S$.
+\end{lemma}
+
+\begin{proof}
+Extract a sequence $\varepsilon_k \downarrow 0$ with $J_{\varepsilon_k} \to J$ almost surely; by
+absolute continuity, $J_{\varepsilon_k}(T\omega) \to J(T\omega)$ almost surely. For
+$\omega \in \mathcal{T}_\delta$ on the full-measure shift event and $(s, t) \in [0, 1]^2 \setminus
+[0, \tau]^2$, the hypothesis \eqref{eq:sep-hyp} and $\delta \le \rho$ give
+$|W_s(T\omega) - W'_t(T\omega)| \ge 3\rho - 2\delta \ge \rho > 0$, whence
+$p_{\varepsilon_k}(W_s(T\omega) - W'_t(T\omega))
+\le (2\pi\varepsilon_k)^{-1}\exp(-\rho^2/(2\varepsilon_k)) \to 0$ uniformly as $k \to \infty$. On
+$[0, \tau]^2$, the nonnegative integral
+$Z_k(\omega) = \int_0^\tau \int_0^\tau p_{\varepsilon_k}(W_s(\omega) + g_m(s) - W'_t(\omega)
+- g'_m(t))\,\dd s\,\dd t$ satisfies $\EE[Z_k] \le \tau$ by Proposition~\ref{prop:J-and-law}(3).
+Putting $Z = \liminf_{k \to \infty} Z_k$, we have $J(T\omega) \le Z(\omega)$ for almost every
+$\omega \in \mathcal{T}_\delta$, and Fatou's lemma yields
+$\EE[Z] \le \tau \le \frac{1}{2}\eta\,p(\delta)$. Hence
+$S = \{\omega \in \mathcal{T}_\delta : Z(\omega) \le \eta\}$ obeys
+$\PP(\mathcal{T}_\delta \setminus S) \le \EE[Z]/\eta \le \frac{1}{2} p(\delta)$, so
+$\PP(S) \ge \frac{1}{2} p(\delta)$ and $J(T\omega) \le \eta$ almost surely on $S$.
+\end{proof}
+
+\subsection{Multi-winding loop divergence and critical threshold curves}\label{subsec:winding}
+
+\begin{proposition}[Two-scale multi-winding loop divergence]\label{prop:winding}
+Let $\gamma_{\inn}, \gamma_{\outt} : \R \to \R^2$ and $\rho, K, E_0 > 0$ satisfy the conditions of
+Lemma~\ref{lem:loops} (for either the first-coordinate kernel or the full Euclidean dot-product
+kernel), and let $\lambda \in \R$ and $\eta > 0$ satisfy $|\lambda| K > E_0$. Then
+$\EE[\exp(X)\,\ind_{\{J \le \eta\}}] = \infty$, where $X = \lambda I$ in the first-coordinate case
+and $X = 2\pi\lambda \Idot$ in the dot-product case.
+\end{proposition}
+
+\begin{proof}
+If $\lambda < 0$, replacing $\gamma_{\outt}(v)$ by $\gamma_{\outt}(-v)$ leaves $\gamma_{\outt}(0)$,
+the image of $\gamma_{\outt}$, and the kinetic energy unchanged while negating the double contour
+integral, thereby cancelling the sign of $\lambda$. We therefore set $\alpha = |\lambda| > 0$ and
+$\Delta_0 = \alpha K - E_0 > 0$, assuming a positive kernel integral at least $K$.
+
+Let $L \ge 1$ globally bound all coordinate derivatives of $\gamma_{\inn}$ and $\gamma_{\outt}$.
+Fix the tube radius
+\[
+  \delta = \min\Bigl(\frac{\rho}{4},\, \frac{\rho\,\Delta_0}{8\alpha L^2}\Bigr) > 0
+\]
+and choose $m_0 \ge 2$ so that the dyadic bridge time $\tau = 2^{-m_0} \in (0, 1/4]$ obeys both
+$\tau \le \frac{1}{2}\eta\,p(\delta)$ and $E_0/(1 - \tau) \le E_0 + \Delta_0/4$; the quantities
+$\delta$, $p(\delta)$, $m_0$, and $\tau$ are completely independent of the winding count $N$.
+
+For each integer $N \ge 1$, define continuous, piecewise-$C^1$ paths $g_N, g'_N : [0, 1] \to \R^2$ by
+\begin{equation}\label{eq:def-gN}
+  g_N(s) =
+  \begin{cases}
+    (s/\tau)\,\gamma_{\inn}(0), & 0 \le s \le \tau, \\
+    \gamma_{\inn}\bigl(N(s - \tau)/(1 - \tau)\bigr), & \tau < s \le 1,
+  \end{cases}
+  \quad
+  g'_N(t) =
+  \begin{cases}
+    (t/\tau)\,\gamma_{\outt}(0), & 0 \le t \le \tau, \\
+    \gamma_{\outt}\bigl(N(t - \tau)/(1 - \tau)\bigr), & \tau < t \le 1.
+  \end{cases}
+\end{equation}
+By $1$-periodicity, their combined half-energy satisfies
+\begin{equation}\label{eq:gN-energy}
+  \frac{1}{2}\int_0^1 \bigl(|g'_N(s)|^2 + |(g'_N)'(s)|^2\bigr)\,\dd s
+  \le C_{\br} + \frac{N^2}{1 - \tau}\,E_0
+  \le C_{\br} + \Bigl(E_0 + \frac{\Delta_0}{4}\Bigr) N^2,
+\end{equation}
+where $C_{\br} = (|\gamma_{\inn}(0)|^2 + |\gamma_{\outt}(0)|^2)/(2\tau)$ is independent of $N$.
+Choose a dyadic level $m \ge m_0$ (depending on $N$) such that $\Pi_m g_N$ and $\Pi_m g'_N$ stay
+within $\rho/4$ of $g_N$ and $g'_N$ uniformly on $[0, 1]$ (with $\tau = 2^{m - m_0} 2^{-m}$ a mesh
+node) and the piecewise-linear double line integral on $[\tau, 1]^2$ is at least
+$(K - \Delta_0/(8\alpha)) N^2$. Let $(T_N, G_N, E_N)$ be the level-$m$ Cameron--Martin shift from
+\eqref{eq:cm-energy}--\eqref{eq:cm-shift}, so
+$\frac{1}{2} E_N \le C_{\br} + (E_0 + \Delta_0/4) N^2$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Small intersection event.} Whenever $\max(s, t) > \tau$, Lemma~\ref{lem:loops} gives
+  $|g_N(s) - g'_N(t)| \ge 3\rho$, so
+  $|\Pi_m g_N(s) - \Pi_m g'_N(t)| \ge 3\rho - \rho/2 > 3(\frac{3}{4}\rho)$ with
+  $\delta \le \rho/4 < \frac{3}{4}\rho$. Lemma~\ref{lem:small-J} yields a measurable set
+  $S_N \subseteq \mathcal{T}_\delta$ with $\PP(S_N) \ge p_0 := \frac{1}{2} p(\delta) > 0$ and
+  $J(T_N\omega) \le \eta$ almost surely on $S_N$.
+\item \emph{Stochastic and bridge remainders.} For $n \ge m$, split
+  $S_n^{K_+}(W + \Pi_m g_N, W' + \Pi_m g'_N)$ into its stochastic part (with second moment
+  $O(1 + E_N) = O(N^2)$ by Lemma~\ref{lem:shifted-l2}) and $D_n^{K_+}(\Pi_m g_N, \Pi_m g'_N)$, and
+  split $D_n^{K_+}$ into $[\tau, 1)^2$ ($2^{n - m_0} \le j, k < 2^n$) and its three-strip complement
+  in $[0, 1)^2$. Since $|\Delta_{n,j} \Pi_m g_N| \le C_\tau 2^{-n}$ on $[0, \tau)$ and
+  $\le C_\tau N 2^{-n}$ on $[\tau, 1)$, Minkowski's inequality and \eqref{eq:log-gauss} bound the
+  $L^2$ norm of the bridge contribution by $C_3(\tau, L)\,N$ uniformly in $n \ge m$. Combining it
+  with the stochastic part yields remainders $R_n$ with $\EE[R_n^2] \le V_N \le C_4(1 + N^2)$
+  uniformly in $n \ge m$ (and likewise in the dot-product case).
+\item \emph{Quadratic gain on $[\tau, 1)^2$.} For $2^{n - m_0} \le j, k < 2^n$ and
+  $\omega \in \mathcal{T}_\delta$, let
+  $d_{j,k}(\omega) = |W_{j 2^{-n}}(\omega) + \Pi_m g_N(j 2^{-n}) - W'_{k 2^{-n}}(\omega)
+  - \Pi_m g'_N(k 2^{-n})|$ and $d_{j,k}^0 = |\Pi_m g_N(j 2^{-n}) - \Pi_m g'_N(k 2^{-n})|$. Since
+  $6\rho \le 1/2$, we have $\frac{11}{2}\rho \le d_{j,k}^0 \le 1/2 + \rho/2 < 3/4$ and
+  $|d_{j,k}(\omega) - d_{j,k}^0| \le 2\delta \le \rho/2$, hence $5\rho \le d_{j,k}(\omega) < 1$.
+  Thus $\log_+(d_{j,k}(\omega)^{-1}) = -\log d_{j,k}(\omega)$ and, by the mean value theorem,
+  $|\log d_{j,k}(\omega) - \log d_{j,k}^0| \le 2\delta/(5\rho) < \delta/(2\rho)$. Multiplying by
+  $|\Delta_{n,j}\Pi_m g_{N,1}|\,|\Delta_{n,k}\Pi_m g'_{N,1}| \le (N L/((1 - \tau)2^n))^2$ (with an
+  additional factor of $2$ in the dot-product case) and summing over the $((1 - \tau)2^n)^2$ cells
+  in $[\tau, 1)^2$ bounds the fluctuation loss in $\alpha D_{n,[\tau,1)^2}^{K_+}$ by
+  $\alpha(\delta/\rho) L^2 N^2 \le \frac{1}{8}\Delta_0 N^2$. As $n \to \infty$, the deterministic
+  Riemann sum on $[\tau, 1)^2$ converges to the double line integral of $(\Pi_m g_N, \Pi_m g'_N)$ on
+  $[\tau, 1]^2$, which is at least $(K - \Delta_0/(8\alpha)) N^2$, yielding net deterministic gain
+  $M_{\detm,N} \ge (\alpha K - \Delta_0/4) N^2$.
+\end{enumerate}
+
+Applying Lemma~\ref{lem:cm-lower} produces constants $C_5, C_6 > 0$ independent of $N$ such that for
+every integer $N \ge 1$,
+\begin{equation}\label{eq:winding-lb}
+  \begin{aligned}
+    \int_{\{J \le \eta\}} \exp(X)\,\dd\PP
+    &\ge \frac{p_0}{2}\,\exp\biggl(
+        \Bigl(\alpha K - \frac{\Delta_0}{4}\Bigr) N^2
+        - \Bigl(E_0 + \frac{\Delta_0}{4}\Bigr) N^2
+        - C_5 N - C_6\biggr) \\
+    &= \frac{p_0}{2}\,\exp\Bigl(\frac{\Delta_0}{2}\,N^2 - C_5 N - C_6\Bigr).
+  \end{aligned}
+\end{equation}
+Since $\Delta_0 > 0$, sending $N \to \infty$ in \eqref{eq:winding-lb} forces
+$\int_{\{J \le \eta\}} \exp(X)\,\dd\PP = \infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:large} and~\ref{thm:crit} and the divergence half of
+Theorem~\ref{thm:ampere}]
+If $|\lambda| > \Lell$ and $\eta > 0$, choose $q \in (0, 1)$ with $\mathcal{R}(q) < |\lambda|$ and
+apply Lemma~\ref{lem:loops} with $\delta_0 = (|\lambda| - \mathcal{R}(q))/2 > 0$ to obtain
+$E_0/K < |\lambda|$; Proposition~\ref{prop:winding} and Proposition~\ref{prop:J-and-law}(4) give
+Theorem~\ref{thm:large}(1). If $\Phi(y) \le M$ on $[0, \eta]$, then
+$\exp(\lambda I - \Phi(J)) \ge e^{-M}\exp(\lambda I)$ on $\{0 \le J \le \eta\}$ (which agrees up to
+a null set with $\{J \le \eta\}$), giving Theorem~\ref{thm:large}(2). Taking $\eta = 1$,
+$\Phi(y) = \mu y$, and $M = \mu$ for $\mu \ge 0$ gives Theorem~\ref{thm:large}(3), and combining
+with $\Lell < 71/20$ from Lemma~\ref{lem:loops} and $1/(3\pi) \le \Lell$ from
+Theorem~\ref{thm:small} completes Theorem~\ref{thm:large}.
+
+For the divergence half of Theorem~\ref{thm:ampere}, let $|\beta| > 4\pi$ and put
+$\lambda = \beta/(2\pi)$, so $|\lambda| > 2$ and $\beta\Idot = 2\pi\lambda\Idot$. The circular case
+of Lemma~\ref{lem:loops} with $\delta_0 = (|\lambda| - 2)/2 > 0$, Proposition~\ref{prop:winding},
+and Proposition~\ref{prop:J-and-law}(4) yield \eqref{eq:Idot-div}.
+
+For Theorem~\ref{thm:crit}, fix $\mu \ge 0$ and put
+$S_+(\mu) = \{r \ge 0 : \mathcal{M}(r, \mu) < \infty\}$. Theorems~\ref{thm:small}
+and~\ref{thm:large}(3) give $[0, 1/(3\pi)) \subseteq S_+(\mu) \subseteq [0, \Lell]$, whence
+$1/(3\pi) \le \lambda_+(\mu) \le \Lell < 71/20$. If $0 \le r < \lambda_+(\mu)$, pick
+$r' \in S_+(\mu)$ with $r < r'$; wherever $J \ge 0$, splitting into $I \ge 0$ and $I < 0$ yields
+$\exp(r I - \mu J) \le 1 + \exp(r' I - \mu J)$, so
+$\mathcal{M}(r, \mu) \le 1 + \mathcal{M}(r', \mu) < \infty$. If $r > \lambda_+(\mu)$, then
+$r \notin S_+(\mu)$ and $\mathcal{M}(r, \mu) = \infty$. For $0 \le \mu_1 \le \mu_2$, almost sure
+nonnegativity of $J$ implies $S_+(\mu_1) \subseteq S_+(\mu_2)$ and
+$\lambda_+(\mu_1) \le \lambda_+(\mu_2)$. Applying the same argument to $-I$ gives the corresponding
+properties for $\lambda_-(\mu)$, and realization invariance follows from
+Theorem~\ref{thm:wellposed}(3).
+\end{proof}
+
+\subsection{Universal divergence for the untruncated logarithmic double integral}\label{subsec:raw}
+
+\begin{proof}[Proof of Theorem~\ref{thm:raw}]
+Existence of $\Iraw$ in $L^2(\PP)$ was established in Proposition~\ref{prop:ito-l2}(3). Fix
+$\lambda \neq 0$ and $\eta > 0$, work on the canonical Wiener space $(\Omega, \PP, W, W')$, set
+$\delta = 1/2$ and $p_0 = \frac{1}{2} p(1/2) > 0$, and choose $m_0 \ge 2$ such that
+$\tau = 2^{-m_0} \in (0, 1/4]$ obeys $\tau \le \frac{1}{2}\eta\,p(1/2)$. Set $\sigma = -1$ if
+$\lambda > 0$ and $\sigma = 1$ if $\lambda < 0$, so that $\sigma^2 = 1$ and
+$-\lambda\sigma = |\lambda| > 0$. For each $R \ge 8$, define the two-segment affine paths
+\begin{equation}\label{eq:def-gR}
+  g_R(s) =
+  \begin{cases}
+    (0,\, -R s/\tau), & 0 \le s \le \tau, \\
+    \bigl(R(s - \tau)/(1 - \tau),\, -R\bigr), & \tau < s \le 1,
+  \end{cases}
+  \quad
+  g'_R(t) =
+  \begin{cases}
+    (0,\, R t/\tau), & 0 \le t \le \tau, \\
+    \bigl(\sigma R(t - \tau)/(1 - \tau),\, R\bigr), & \tau < t \le 1.
+  \end{cases}
+\end{equation}
+Because $\tau = 2^{-m_0}$ is a level-$m_0$ dyadic node, $\Pi_{m_0} g_R = g_R$ and
+$\Pi_{m_0} g'_R = g'_R$ identically on $[0, 1]$, with Cameron--Martin energy
+$E_R = 2 R^2/\tau + 2 R^2/(1 - \tau) \le (2/\tau + 4) R^2$ and diameter
+$\sup_{s, t \in [0, 1]} |g_R(s) - g'_R(t)| \le 4 R$. Whenever $\max(s, t) > \tau$, the vertical
+separation satisfies $g'_{R,2}(t) - g_{R,2}(s) \ge R \ge 8 > 3$, so Lemma~\ref{lem:small-J} with
+$\rho = 1 \ge \delta = 1/2$ yields a measurable set $S_R \subseteq \mathcal{T}_{1/2}$ with
+$\PP(S_R) \ge p_0$ and $J(T_R\omega) \le \eta$ almost surely on $S_R$.
+
+For any $n \ge m_0$, let $K_0 = 2^{n - m_0}$. By \eqref{eq:shifted-Kraw} and
+$E_1(g_R) = E_1(g'_R) = R^2/(1 - \tau) \le 2 R^2$, the stochastic remainder
+$R_n = \lambda(S_n^{\Kraw}(W + g_R, W' + g'_R) - D_n^{\Kraw}(g_R, g'_R))$ satisfies
+$\EE[R_n^2] \le 5 C_0 \lambda^2(1 + \log(4 R))^2 R^2$ uniformly in $n \ge m_0$. Because
+$\Delta_{n,j} g_{R,1} = 0$ for $j < K_0$ and $\Delta_{n,k} g'_{R,1} = 0$ for $k < K_0$, the sum
+$D_n^{\Kraw}(g_R, g'_R)$ restricts with zero cross-strip terms to $K_0 \le j, k < 2^n$. On every
+such cell and for every $\omega \in \mathcal{T}_{1/2}$, vertical separation gives
+$|W_{j 2^{-n}}^{g_R}(\omega) - W'_{k 2^{-n}}{}^{g'_R}(\omega)| \ge 2 R - 1 \ge R$, while
+$\Delta_{n,j} g_{R,1} = R/((1 - \tau)2^n)$ and
+$\Delta_{n,k} g'_{R,1} = \sigma R/((1 - \tau)2^n)$. Thus each summand of $\lambda D_n^{\Kraw}$
+equals
+\begin{align*}
+  \lambda\bigl(-\log\bigl|W_{j 2^{-n}}^{g_R}(\omega) - W'_{k 2^{-n}}{}^{g'_R}(\omega)\bigr|\bigr)\,
+    \frac{\sigma R^2}{(1 - \tau)^2 2^{2n}}
+  &= |\lambda|\,\log\bigl|W_{j 2^{-n}}^{g_R}(\omega) - W'_{k 2^{-n}}{}^{g'_R}(\omega)\bigr|\,
+    \frac{R^2}{(1 - \tau)^2 2^{2n}} \\
+  &\ge \frac{|\lambda| R^2 \log R}{(1 - \tau)^2 2^{2n}}.
+\end{align*}
+Summing over all $(2^n - K_0)^2 = ((1 - \tau)2^n)^2$ pairs gives
+$\lambda D_n^{\Kraw}(\omega) \ge |\lambda| R^2 \log R$ on $S_R$, and Lemma~\ref{lem:cm-lower} yields
+a constant $C_7 = C_7(\lambda, \tau, p_0) > 0$ independent of $R$ such that for all $R \ge 8$,
+\begin{equation}\label{eq:raw-lb}
+  \int_{\{J \le \eta\}} \exp(\lambda \Iraw)\,\dd\PP
+  \ge \frac{p_0}{2}\,\exp\biggl(
+    |\lambda| R^2 \log R - \Bigl(\frac{1}{\tau} + 2\Bigr) R^2
+    - C_7 R\bigl(1 + \log(4 R)\bigr) - 2\biggr).
+\end{equation}
+As $R \to \infty$, the super-quadratic term $|\lambda| R^2 \log R$ dominates both $O_\tau(R^2)$ and
+$O_{\lambda,\tau,p_0}(R\log R)$, sending \eqref{eq:raw-lb} to $\infty$. Joint-law invariance
+(Proposition~\ref{prop:J-and-law}(4)) and restriction to $\{0 \le J \le 1\}$ for $\mu \ge 0$ yield
+\eqref{eq:Iraw-div}.
+\end{proof}
+
+\subsection{Concluding remarks}\label{subsec:open}
+
+Theorems~\ref{thm:small}--\ref{thm:crit} enclose both directional critical curves $\lambda_+(\mu)$
+and $\lambda_-(\mu)$ in the interval $[1/(3\pi), \Lell] \subset (0.1061, 3.5212)$ uniformly for all
+$\mu \ge 0$. Natural remaining problems include determining the exact values of $\lambda_+(0)$ and
+$\lambda_-(0)$ and whether $\lambda_+(0) \neq \lambda_-(0)$, deciding whether $\mu \mapsto
+\lambda_\pm(\mu)$ is constant on $[0, \infty)$ or strictly increasing at small $\mu > 0$, and
+determining finiteness versus divergence at the critical couplings $\lambda = \pm\lambda_\pm(\mu)$.
+
+\section{Formal Verification}\label{sec:formal}
+
+Every definition, analytic estimate, Wiener-space construction, and theorem in
+Sections~\ref{sec:intro}--\ref{sec:large} has been machine-checked from start to finish in the
+single module \texttt{Mathoverflow476975.lean} without unproved assertions or extra axioms; each
+exported theorem depends solely on the foundational axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. Within the namespace \texttt{Mathoverflow476975}, the public specification introduces the core
+objects (alongside the auxiliary Euclidean, dyadic, regularized, Amperean, untruncated, and
+critical-curve definitions):
+\begin{itemize}[leftmargin=1.8em]
+\item canonical product space: \leandecl{CanonOmega}{L63};
+\item truncated double integral predicate: \leandecl{IsDoubleLogIntegral}{L161};
+\item mutual intersection local time predicate: \leandecl{IsIntersectionLocalTime}{L197};
+\item joint exponential moment functional: \leandecl{expMoment}{L206};
+\item confocal-ellipse variational constant: \leandecl{ellipseThreshold}{L226};
+\item small-coupling exponential-moment majorant: \leandecl{smallLambdaBound}{L231}.
+\end{itemize}
+Table~\ref{tab:decls} maps the main theorems of the paper to the sixteen exported theorems in the
+namespace \texttt{Mathoverflow476975} of \texttt{Mathoverflow476975.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in namespace \texttt{Mathoverflow476975}.}\label{tab:decls}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Declaration in \texttt{Mathoverflow476975.lean} \\
+\midrule
+Theorem~\ref{thm:wellposed} (canonical existence) & \leandecl{exists\_indepPlanarBMs\_with\_integrals}{L6414} \\
+Theorem~\ref{thm:wellposed}(1) ($I$ and moments) & \leandecl{doubleLogIntegral\_exists\_unique\_and\_moments}{L6425} \\
+Theorem~\ref{thm:wellposed}(1) ($I_\varepsilon \to I$) & \leandecl{doubleLogIntegral\_reg\_tendsto}{L6438} \\
+Theorem~\ref{thm:wellposed}(2) ($J$ and $\EE[J]$) & \leandecl{intersectionLocalTime\_exists\_unique\_and\_mean}{L6458} \\
+Theorem~\ref{thm:wellposed}(3) (law invariance) & \leandecl{expMoment\_invariance}{L6469} \\
+Theorem~\ref{thm:small} (bound \eqref{eq:small-bound}) & \leandecl{expMoment\_lt\_top\_of\_abs\_lt}{L6485} \\
+Theorem~\ref{thm:small} (tail \eqref{eq:tail-bound}) & \leandecl{doubleLogIntegral\_abs\_tail\_le}{L6499} \\
+Lemma~\ref{lem:loops} ($\Lell < 71/20$) & \leandecl{ellipseThreshold\_bounds}{L6509} \\
+Theorem~\ref{thm:large}(1) ($\{J \le \eta\}$ blow-up) & \leandecl{lintegral\_exp\_small\_intersection\_eq\_top}{L6515} \\
+Theorem~\ref{thm:large}(2) ($-\Phi(J)$ non-rescue) & \leandecl{lintegral\_exp\_sub\_penalty\_eq\_top}{L6538} \\
+Theorem~\ref{thm:large}(3) (all $\mu \ge 0$ blow-up) & \leandecl{expMoment\_eq\_top\_of\_abs\_gt}{L6550} \\
+Theorem~\ref{thm:large}(3) ($|\lambda| \ge 71/20$) & \leandecl{expMoment\_eq\_top\_of\_ge\_rational}{L6560} \\
+Theorem~\ref{thm:crit} (critical curves $\lambda_\pm$) & \leandecl{critLambda\_phase\_transition}{L6574} \\
+Theorem~\ref{thm:ampere} (mutual Amperean $\Idot$) & \leandecl{mutualAmpereanIto\_expMoment\_transition}{L6657} \\
+Theorem~\ref{thm:raw} (untruncated $\Iraw$) & \leandecl{doubleRawLogIntegral\_expMoment\_eq\_top}{L6690} \\
+Main resolution of \cite{Isa24} & \leandecl{mo\_476975}{L6714} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{BC04}
+R.~F. Bass and X.~Chen, \emph{Self-intersection local time: critical exponent, large deviations,
+and laws of the iterated logarithm}, Ann. Probab. \textbf{32} (2004), no.~4, 3221--3247,
+\url{https://doi.org/10.1214/009117904000000504}
+
+\bibitem{Che04}
+X.~Chen, \emph{Exponential asymptotics and law of the iterated logarithm for intersection local
+times of random walks}, Ann. Probab. \textbf{32} (2004), no.~4, 3248--3300,
+\url{https://doi.org/10.1214/009117904000000513}
+
+\bibitem{DMW25}
+K.~Das, G.~Markowsky, and B.~Wu, \emph{On the exponential integrability of the derivative of
+intersection and self-intersection local time for Brownian motion and related processes}, Stochastic
+Process. Appl. \textbf{183} (2025), 104592, \url{https://doi.org/10.1016/j.spa.2025.104592}
+
+\bibitem{GHR84}
+D.~Geman, J.~Horowitz, and J.~Rosen, \emph{A local time analysis of intersections of Brownian paths
+in the plane}, Ann. Probab. \textbf{12} (1984), no.~1, 86--107,
+\url{https://doi.org/10.1214/aop/1176993375}
+
+\bibitem{Isa24}
+Isao, \emph{Does double stochastic integral have exponential moments?}, MathOverflow question 476975
+(2024), \url{https://mathoverflow.net/questions/476975}
+
+\bibitem{LeG92}
+J.-F. Le~Gall, \emph{Some properties of planar Brownian motion}, in \emph{\'Ecole d'\'Et\'e de
+Probabilit\'es de Saint-Flour XX -- 1990}, Lecture Notes in Math., vol.~1527, Springer, Berlin,
+1992, pp.~111--229, \url{https://doi.org/10.1007/BFb0084700}
+
+\bibitem{LeG94}
+J.-F. Le~Gall, \emph{Exponential moments for the renormalized self-intersection local time of planar
+Brownian motion}, in \emph{S\'eminaire de Probabilit\'es XXVIII}, Lecture Notes in Math., vol.~1583,
+Springer, Berlin, 1994, pp.~172--180, \url{https://doi.org/10.1007/BFb0073845}
+
+\bibitem{MY08}
+R.~Mansuy and M.~Yor, \emph{Aspects of Brownian Motion}, Universitext, Springer, Berlin, 2008,
+\url{https://doi.org/10.1007/978-3-540-49966-4}
+
+\bibitem{Sau24}
+I.~Sauzedde, \emph{Renormalised Amperean area of Brownian motions and Symanzik representation of the
+2D abelian Yang--Mills--Higgs field}, preprint (2024), arXiv:2412.16781,
+\url{https://arxiv.org/abs/2412.16781}
+
+\bibitem{Wer94}
+W.~Werner, \emph{Rate of explosion of the Amperean area of the planar Brownian loop}, in
+\emph{S\'eminaire de Probabilit\'es XXVIII}, Lecture Notes in Math., vol.~1583, Springer, Berlin,
+1994, pp.~153--163, \url{https://doi.org/10.1007/BFb0073843}
+
+\bibitem{Yor80}
+M.~Yor, \emph{Remarques sur une formule de Paul L\'evy}, in \emph{S\'eminaire de Probabilit\'es XIV
+1978/79}, Lecture Notes in Math., vol.~784, Springer, Berlin, 1980, pp.~343--346,
+\url{https://doi.org/10.1007/BFb0089501}
+
+\bibitem{Yor85}
+M.~Yor, \emph{Compl\'ements aux formules de Tanaka--Rosen}, in \emph{S\'eminaire de Probabilit\'es
+XIX 1983/84}, Lecture Notes in Math., vol.~1123, Springer, Berlin, 1985, pp.~332--349,
+\url{https://doi.org/10.1007/BFb0075864}
+
+\bibitem{Zak67}
+M.~Zakai, \emph{Some moment inequalities for stochastic integrals and for solutions of stochastic
+differential equations}, Israel J. Math. \textbf{5} (1967), no.~3, 170--176,
+\url{https://doi.org/10.1007/BF02771103}
+
+\end{thebibliography}
+
+\end{document}
